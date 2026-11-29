@@ -18,6 +18,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { useBorrower } from "@src/services/borrower.service";
 import { formatDate, formatMoney } from "@src/shared/utils/format";
+import { Activity } from "./Activity";
 import { Evidence } from "./Evidence";
 import styles from "./borrower.module.scss";
 
@@ -31,7 +32,7 @@ export const Borrower = () => {
         <Skeleton active paragraph={{ rows: 8 }} />
       </Card>
     );
-  if (query.isError)
+  if (query.isError && !query.data)
     return (
       <Alert
         type="error"
@@ -209,14 +210,7 @@ export const Borrower = () => {
           {
             key: "activity",
             label: "Activity",
-            children: (
-              <Card>
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description="No assessment or investigation runs recorded"
-                />
-              </Card>
-            ),
+            children: <Activity data={data} />,
           },
         ]}
       />
