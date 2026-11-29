@@ -18,6 +18,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { useBorrower } from "@src/services/borrower.service";
 import { formatDate, formatMoney } from "@src/shared/utils/format";
+import { Evidence } from "./Evidence";
 import styles from "./borrower.module.scss";
 
 export const Borrower = () => {
@@ -203,11 +204,7 @@ export const Borrower = () => {
           {
             key: "evidence",
             label: "Evidence",
-            children: (
-              <Card>
-                <Empty description="Evidence views will be available shortly" />
-              </Card>
-            ),
+            children: <Evidence data={data} />,
           },
           {
             key: "activity",
