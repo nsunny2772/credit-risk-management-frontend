@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 
+import { Borrower } from "@src/views/Borrower";
 import { Home } from "@src/views/Home";
 import { NotFound } from "@src/views/NotFound";
 import { Portfolio } from "@src/views/Portfolio";
@@ -9,7 +10,7 @@ export const AppRoutes = () => (
   <Routes>
     <Route element={<Workbench />}>
       <Route path="/" element={<Portfolio />} />
-      <Route path="/borrowers/:borrowerId" element={<Home />} />
+      <Route path="/borrowers/:borrowerId" element={<Borrower />} />
       <Route path="/policies" element={<Home />} />
       <Route path="*" element={<NotFound />} />
     </Route>
