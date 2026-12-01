@@ -18,6 +18,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { useBorrower } from "@src/services/borrower.service";
 import { formatDate, formatMoney } from "@src/shared/utils/format";
+import { AssessmentPanel } from "./AssessmentPanel";
 import { Activity } from "./Activity";
 import { Evidence } from "./Evidence";
 import styles from "./borrower.module.scss";
@@ -46,19 +47,7 @@ export const Borrower = () => {
 
   const overview = (
     <Space direction="vertical" size="large" className={styles.fullWidth}>
-      <Card title="Policy assessment" extra={<Tag>Not yet run</Tag>}>
-        <Typography.Paragraph>
-          RBI term-loan overdue criterion
-        </Typography.Paragraph>
-        <Typography.Paragraph type="secondary">
-          The balances above come from verified repayment records. No policy
-          assessment has been saved yet.
-        </Typography.Paragraph>
-        <Space wrap>
-          <Tag>Axis-specific checks: Not configured</Tag>
-          <Link to="/policies">View policy sources →</Link>
-        </Space>
-      </Card>
+      <AssessmentPanel key={data.reviewCase.id} caseId={data.reviewCase.id} />
       <Row gutter={[20, 20]}>
         <Col xs={24} xl={14}>
           <Card title="Borrower details">
