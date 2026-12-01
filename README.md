@@ -30,3 +30,15 @@ GitHub Actions checks formatting, lint, types, tests, and the production build f
 ## Branch workflow
 
 Use task branches → pull request into dev → pull request into main. The repository split is on `task/setup`.
+
+## Day 1 progress
+
+The workbench now reads the seeded backend: portfolio → borrower B-2084 → evidence tabs → source drawers. The overview shows ledger-derived overdue balance, elapsed days, missing statement periods and a review-case summary. Evidence views include both loans, schedules, verified posted repayments, unallocated transfers, coverage and transactions. The Policies page opens the exact stored RBI passage with version/scope and the reference-only Axis document. Activity shows the seeded case; no policy or agent runs are fabricated.
+
+Set `API_PROXY_TARGET=http://127.0.0.1:3001` in an ignored `.env` for local development. Leave `VITE_API_BASE_URL` empty to use this development proxy; for a deployed frontend, set `VITE_API_BASE_URL` to the backend origin at build time and configure that frontend origin in backend CORS. Never put database or model secrets in Vite variables. Production hosting must rewrite browser routes to index.html; the backend remains API-only.
+
+The demo date is 4 September 2026. Expected summary: ₹24,000 overdue, 96 days, one missing statement month. Inspect the unallocated ₹24,000 transfer separately from the repayment ledger. Axis-specific checks remain Not configured. Run investigation is disabled until the actual two-agent workflow is available. Policy calculations, agent execution, uploads/verification and reassessment remain later-day work.
+
+Verified against the local compiled API and isolated PostgreSQL: portfolio navigation, borrower summary, evidence tabs, transfer/ledger drawer, missing August coverage, and the RBI source/version drawer. Existing lint, type checks, two frontend tests and production build pass. Vite reports a non-blocking bundle-size warning; no generated output or dependencies are kept in this repository. Hosted model access is deferred by the user, and local PaddleOCR setup is still pending in the backend.
+
+Day 1 uses six frontend commits on task/day-1. The first carries forward the existing setup commit because dev had only the initial README; the other five add contracts, navigation, borrower overview, evidence inspection and policy/integration states.
