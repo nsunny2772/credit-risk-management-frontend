@@ -38,8 +38,19 @@ const labels: Record<string, string> = {
   description: "Description",
 };
 
-export const Evidence = ({ data }: { data: BorrowerWorkspace }) => {
-  const [selected, setSelected] = useState<object | null>(null);
+export const Evidence = ({
+  data,
+  initialRecordId,
+}: {
+  data: Pick<BorrowerWorkspace, "borrower" | "evidence">;
+  initialRecordId?: string;
+}) => {
+  const [selected, setSelected] = useState<object | null>(
+    () =>
+      Object.values(data.evidence)
+        .flat()
+        .find((row) => row.id === initialRecordId) ?? null,
+  );
   const evidence = data.evidence;
   const view = (record: object) => (
     <Button type="link" onClick={() => setSelected(record)}>
