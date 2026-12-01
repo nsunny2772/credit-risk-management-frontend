@@ -51,9 +51,12 @@ export const AssessmentSummary = ({
     {assessment ? (
       <>
         <Typography.Paragraph>
-          Evidence as of {formatDate(assessment.results.assessmentDate)} ·{" "}
-          {formatMoney(assessment.results.overduePaise)} unpaid ·{" "}
-          {assessment.results.daysOverdue} days
+          Evidence as of {formatDate(assessment.results.assessmentDate)}
+          {["criterion_met", "criterion_not_met"].includes(
+            assessment.results.status,
+          )
+            ? ` · ${formatMoney(assessment.results.overduePaise)} unpaid · ${assessment.results.daysOverdue} days`
+            : " · Review policy configuration and loan scope before interpreting amounts."}
         </Typography.Paragraph>
         <Typography.Paragraph type="secondary">
           {assessment.results.limitation}

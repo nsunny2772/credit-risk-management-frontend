@@ -42,3 +42,13 @@ The demo date is 4 September 2026. Expected summary: ₹24,000 overdue, 96 days,
 Verified against the local compiled API and isolated PostgreSQL: portfolio navigation, borrower summary, evidence tabs, transfer/ledger drawer, missing August coverage, and the RBI source/version drawer. Existing lint, type checks, two frontend tests and production build pass. Vite reports a non-blocking bundle-size warning; no generated output or dependencies are kept in this repository. Hosted model access is deferred by the user, and local PaddleOCR setup is still pending in the backend.
 
 Day 1 uses six frontend commits on task/day-1. The first carries forward the existing setup commit because dev had only the initial README; the other five add contracts, navigation, borrower overview, evidence inspection and policy/integration states.
+
+## Day 2 progress
+
+Borrower B-2084 now supports Run/Rerun assessment, a criterion result card and selection of previous saved runs. View calculation and source clause opens the original schedule amounts, verified repayments, elapsed-day comparison and exact policy text/version. Calculation evidence links open the records preserved with that run, rather than substituting current records. Activity links to saved assessments.
+
+Cash-flow changes are observations from verified statement periods; missing August cash flow remains Unknown. Axis-specific checks remain Not configured. Unsupported policy/scope results are displayed without implying a zero overdue balance. Agent execution remains disabled until Day 3.
+
+The assessment mutation sends no financial inputs. It retains a UUID request key across unconfirmed retries and uses a new key after success. Failed refreshes or reruns preserve earlier results. Vite configuration and the separate API-origin setup remain unchanged.
+
+Verified: lint, strict types, seven frontend component tests, production build and a local browser walkthrough against the compiled API and isolated PostgreSQL. Day 2 features are delivered through feature-named task branches, with one commit per PR into dev. CI passes and the PR merges before the next feature commit is created. The earlier hourly batch schedule was removed at the user’s request. Main promotion and deployment remain separate actions.
