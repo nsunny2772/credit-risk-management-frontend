@@ -1,5 +1,14 @@
 import { useRef, useState } from "react";
-import { Alert, Button, Card, Select, Skeleton, Space, Typography } from "antd";
+import {
+  Alert,
+  Button,
+  Card,
+  Drawer,
+  Select,
+  Skeleton,
+  Space,
+  Typography,
+} from "antd";
 
 import type { SavedAssessment } from "@src/models/assessment.model";
 import {
@@ -8,6 +17,7 @@ import {
 } from "@src/services/assessment.service";
 import { formatDate } from "@src/shared/utils/format";
 import { AssessmentSummary } from "./AssessmentSummary";
+import { Evidence } from "./Evidence";
 import { CalculationDrawer } from "./CalculationDrawer";
 
 export const AssessmentPanel = ({ caseId }: { caseId: string }) => {
@@ -16,7 +26,12 @@ export const AssessmentPanel = ({ caseId }: { caseId: string }) => {
   const requestKey = useRef<string | null>(null);
   const [selectedId, setSelectedId] = useState<string>();
   const [inspecting, setInspecting] = useState(false);
-  const saved: SavedAssessment[] = history.data ?? [];
+  const [recordId, setRecordId] = useState<string | null>(null);
+  const loaded: SavedAssessment[] = history.data ?? [];
+  const saved =
+    run.data && !loaded.some((item) => item.id === run.data.id)
+      ? [run.data, ...loaded]
+      : loaded;
   const selected = saved.find((item) => item.id === selectedId) ?? saved[0];
 
   const execute = () => {
@@ -56,7 +71,10 @@ export const AssessmentPanel = ({ caseId }: { caseId: string }) => {
           <Select
             aria-label="Saved assessment"
             value={selected?.id}
-            onChange={setSelectedId}
+            onChange={(id) => {
+              setSelectedId(id);
+              setRecordId(null);
+            }}
             style={{ width: "min(100%, 460px)" }}
             options={saved.map((item, index) => ({
               value: item.id,
@@ -73,10 +91,25 @@ export const AssessmentPanel = ({ caseId }: { caseId: string }) => {
         failed={run.isError}
       />
       <CalculationDrawer
+        onEvidence={setRecordId}
         assessment={selected}
         open={inspecting}
         onClose={() => setInspecting(false)}
       />
+      <Drawer
+        title="Original evidence saved with this assessment"
+        width={1000}
+        open={Boolean(recordId)}
+        onClose={() => setRecordId(null)}
+      >
+        {selected && recordId && (
+          <Evidence
+            key={`${selected.id}:${recordId}`}
+            data={selected.inputs}
+            initialRecordId={recordId}
+          />
+        )}
+      </Drawer>
     </Space>
   );
 };

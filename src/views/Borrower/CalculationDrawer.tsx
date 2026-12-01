@@ -11,7 +11,7 @@ import {
 
 import type { SavedAssessment } from "@src/models/assessment.model";
 import { checkColor, checkLabels } from "@src/shared/utils/assessment";
-import { formatDate, formatMoney } from "@src/shared/utils/format";
+import { formatDate, formatMoney, formatMonth } from "@src/shared/utils/format";
 
 interface Props {
   assessment?: SavedAssessment;
@@ -43,7 +43,11 @@ export const CalculationDrawer = ({
           </Typography.Text>
         </Space>
         <Typography.Title level={4}>
-          {assessment.results.daysOverdue} days compared with &gt; 90 days
+          {["criterion_met", "criterion_not_met"].includes(
+            assessment.results.status,
+          )
+            ? `${assessment.results.daysOverdue} days compared with > 90 days`
+            : "Check loan scope and policy configuration"}
         </Typography.Title>
         <Typography.Paragraph>
           Unpaid amount = scheduled principal + interest − verified posted
@@ -119,6 +123,47 @@ export const CalculationDrawer = ({
             />
           </section>
         ))}
+        <Typography.Title level={4}>Cash-flow observations</Typography.Title>
+        <Typography.Paragraph type="secondary">
+          Verified statement activity only. Changes are observations, not bank
+          risk thresholds. A missing month is unknown, not zero cash flow.
+        </Typography.Paragraph>
+        <Table
+          size="small"
+          rowKey="statementId"
+          pagination={false}
+          dataSource={assessment.results.observations}
+          scroll={{ x: 650 }}
+          columns={[
+            { title: "Account", dataIndex: "accountId" },
+            { title: "Period", dataIndex: "period", render: formatMonth },
+            { title: "Coverage", dataIndex: "status" },
+            {
+              title: "Inflows",
+              dataIndex: "inflowPaise",
+              render: (value: string | null) =>
+                value === null ? "Unknown" : formatMoney(value),
+            },
+            {
+              title: "Change",
+              dataIndex: "inflowChangePercent",
+              render: (value: string | null) =>
+                value === null ? "—" : `${value}%`,
+            },
+            {
+              title: "Source",
+              render: (_, row) => (
+                <Button
+                  type="link"
+                  disabled={!onEvidence}
+                  onClick={() => onEvidence?.(row.statementId)}
+                >
+                  Statement
+                </Button>
+              ),
+            },
+          ]}
+        />
         <Typography.Title level={4}>Exact source clause</Typography.Title>
         <Typography.Paragraph strong>
           {assessment.inputs.policy.clauseRef}
