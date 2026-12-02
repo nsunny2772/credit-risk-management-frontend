@@ -4,7 +4,7 @@ Independent React, TypeScript, Vite and Ant Design application. Requires Node.js
 
 Day 3 progress: the borrower Investigations tab now connects Run investigation, independent agent progress, cited evidence and failed-agent retries to the backend APIs. Controls require backend demo/model availability. Saved findings remain visible on refresh failures. Hosted Grok verification remains pending credentials; frontend tests use explicit synthetic responses. See [investigation behavior](docs/investigation-contract.md).
 
-Final client checks validate network response shapes before caching. The browser walkthrough passed with the same-origin development proxy and an explicitly mocked Grok transport. A separate-origin backend CORS header repair and real hosted-model verification remain outstanding; Day 3 acceptance is not yet complete.
+Final client checks validate network response shapes before caching. Browser walkthroughs passed through both the development proxy and direct separate-origin API requests after the backend Idempotency-Key CORS repair. These checks used an explicitly mocked Grok transport. Real hosted-model verification remains outstanding; Day 3 acceptance is not yet complete.
 
 From this folder:
 
