@@ -10,7 +10,6 @@ import {
   Statistic,
   Tabs,
   Tag,
-  Tooltip,
   Typography,
 } from "antd";
 import { Link, useParams } from "react-router-dom";
@@ -20,8 +19,7 @@ import { formatDate, formatMoney } from "@src/shared/utils/format";
 import { AssessmentPanel } from "./AssessmentPanel";
 import { Activity } from "./Activity";
 import { Evidence } from "./Evidence";
-import { RepaymentFindings } from "./RepaymentFindings";
-import { CashFlowFindings } from "./CashFlowFindings";
+import { InvestigationPanel } from "./InvestigationPanel";
 import styles from "./borrower.module.scss";
 
 export const Borrower = () => {
@@ -103,14 +101,7 @@ export const Borrower = () => {
   );
 
   const investigations = (
-    <Row gutter={[20, 20]}>
-      <Col xs={24} md={12}>
-        <RepaymentFindings data={data} />
-      </Col>
-      <Col xs={24} md={12}>
-        <CashFlowFindings data={data} />
-      </Col>
-    </Row>
+    <InvestigationPanel key={data.reviewCase.id} data={data} />
   );
 
   return (
@@ -128,11 +119,6 @@ export const Borrower = () => {
             {data.borrower.name} · Small-business term loan
           </Typography.Paragraph>
         </div>
-        <Tooltip title="Investigations are not available yet">
-          <Button type="primary" size="large" disabled>
-            Run investigation
-          </Button>
-        </Tooltip>
       </div>
       <div className={styles.meta}>
         <Tag>Synthetic case</Tag>
