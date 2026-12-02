@@ -1,0 +1,17 @@
+# Investigation contract
+
+This frontend contract describes the Day 3 API to implement. It does not enable agent execution or assert that backend investigation endpoints already exist. The existing borrower workspace investigation summaries remain compatible and separate.
+
+Each run has exactly two agent slots: repayment and cash_flow. Independent status values allow a completed result to remain visible while the other slot runs or fails. A run-level completion time means both slots have settled; callers must inspect each slot rather than infer success from that timestamp.
+
+Run inputs retain the borrower assessment date and case evidence used for investigation. Record citations identify an evidence collection and record ID within those inputs. Policy citations carry an exact policy ID, version, clause and content hash; source text must be loaded by exact version. The backend must validate citations against evidence actually returned by authorized tools. Neither TypeScript types nor client-supplied IDs authorize access.
+
+Findings distinguish observations, verification requests and inconclusive evidence. An unallocated transfer is a verification request, never a posted repayment. Missing statements identify the statement-period record even when no source document exists. Axis-specific thresholds remain Not configured.
+
+A run can contain at most one cross-agent follow-up. The orchestrator enforces that bound and must ensure source and target are different agents. Follow-up questions refer to the finding that triggered them.
+
+Retry identifies both the failed agent and its attempt ID to reject stale or duplicate retries. The backend must preserve the other agent's outcome, retain prior attempts for audit, and use the original run evidence context. A fresh evidence snapshot requires a new run.
+
+Planned endpoints are POST /api/cases/:caseId/investigations (server-owned inputs, empty body and UUID Idempotency-Key), GET /api/cases/:caseId/investigations/:runId, and POST /api/cases/:caseId/investigations/:runId/retry (InvestigationRetry body and UUID Idempotency-Key). Each response returns an InvestigationRun. The subsequent client/backend stages will implement and verify these contracts together; polling can observe individual agent completion without waiting for the other agent.
+
+Hosted provider: xAI Grok. Model keys stay in backend .env and never enter a browser response. The model identifier records which model actually ran. No finding is complete merely because a fixture or placeholder matches the demo scenario.
