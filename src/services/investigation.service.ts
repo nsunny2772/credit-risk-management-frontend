@@ -5,25 +5,37 @@ import type {
   InvestigationRetry,
   InvestigationRun,
 } from "@src/models/investigation.model";
+import { investigationRunSchema } from "@src/shared/utils/investigation";
 
 const path = (caseId: string) =>
   `/api/cases/${encodeURIComponent(caseId)}/investigations`;
 const key = (caseId: string, runId: string) => ["investigation", caseId, runId];
 
-export const getInvestigationCapabilities = async () =>
-  (
+export const getInvestigationCapabilities = async () => {
+  const capabilities = (
     await http.get<{
       enabled: boolean;
       configured: boolean;
       syntheticOnly: boolean;
     }>("/api/investigations/capabilities")
   ).data;
+  if (
+    !capabilities ||
+    typeof capabilities.enabled !== "boolean" ||
+    typeof capabilities.configured !== "boolean" ||
+    capabilities.syntheticOnly !== true
+  )
+    throw new Error("Invalid investigation availability response");
+  return capabilities;
+};
 
 export const getLatestInvestigation = async (caseId: string) => {
   const { data } = await http.get<{ run: InvestigationRun | null }>(
     path(caseId),
   );
-  return data.run ? checkedRun(data.run, caseId) : null;
+  if (!data || !("run" in data))
+    throw new Error("Invalid investigation response");
+  return data.run === null ? null : checkedRun(data.run, caseId);
 };
 
 export const useInvestigationCapabilities = () =>
@@ -42,6 +54,8 @@ export const useLatestInvestigation = (caseId: string, enabled: boolean) =>
   });
 
 const checkedRun = (run: InvestigationRun, caseId: string, runId?: string) => {
+  if (!investigationRunSchema.isValidSync(run, { strict: true }))
+    throw new Error("Invalid investigation response");
   if (run.caseId !== caseId || !run.id || (runId && run.id !== runId))
     throw new Error("Investigation response does not match this case and run");
   return run;
