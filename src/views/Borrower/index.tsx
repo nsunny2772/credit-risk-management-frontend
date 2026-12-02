@@ -21,6 +21,7 @@ import { formatDate, formatMoney } from "@src/shared/utils/format";
 import { AssessmentPanel } from "./AssessmentPanel";
 import { Activity } from "./Activity";
 import { Evidence } from "./Evidence";
+import { RepaymentFindings } from "./RepaymentFindings";
 import styles from "./borrower.module.scss";
 
 export const Borrower = () => {
@@ -103,16 +104,17 @@ export const Borrower = () => {
 
   const investigations = (
     <Row gutter={[20, 20]}>
-      {["Repayment agent", "Cash-flow agent"].map((name) => (
-        <Col xs={24} md={12} key={name}>
-          <Card title={name} extra={<Tag>Not started</Tag>}>
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="No investigation findings yet"
-            />
-          </Card>
-        </Col>
-      ))}
+      <Col xs={24} md={12}>
+        <RepaymentFindings data={data} />
+      </Col>
+      <Col xs={24} md={12}>
+        <Card title="Cash-flow agent" extra={<Tag>Not started</Tag>}>
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description="No investigation findings yet"
+          />
+        </Card>
+      </Col>
     </Row>
   );
 
