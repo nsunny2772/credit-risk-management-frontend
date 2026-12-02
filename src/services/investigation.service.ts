@@ -10,6 +10,37 @@ const path = (caseId: string) =>
   `/api/cases/${encodeURIComponent(caseId)}/investigations`;
 const key = (caseId: string, runId: string) => ["investigation", caseId, runId];
 
+export const getInvestigationCapabilities = async () =>
+  (
+    await http.get<{
+      enabled: boolean;
+      configured: boolean;
+      syntheticOnly: boolean;
+    }>("/api/investigations/capabilities")
+  ).data;
+
+export const getLatestInvestigation = async (caseId: string) => {
+  const { data } = await http.get<{ run: InvestigationRun | null }>(
+    path(caseId),
+  );
+  return data.run ? checkedRun(data.run, caseId) : null;
+};
+
+export const useInvestigationCapabilities = () =>
+  useQuery({
+    queryKey: ["investigation-capabilities"],
+    queryFn: getInvestigationCapabilities,
+    retry: false,
+  });
+
+export const useLatestInvestigation = (caseId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ["latest-investigation", caseId],
+    queryFn: () => getLatestInvestigation(caseId),
+    enabled: Boolean(caseId && enabled),
+    retry: false,
+  });
+
 const checkedRun = (run: InvestigationRun, caseId: string, runId?: string) => {
   if (run.caseId !== caseId || !run.id || (runId && run.id !== runId))
     throw new Error("Investigation response does not match this case and run");
@@ -94,6 +125,7 @@ export const useStartInvestigation = () => {
     retry: false,
     onSuccess: (run) => {
       client.setQueryData(key(run.caseId, run.id), run);
+      client.setQueryData(["latest-investigation", run.caseId], run);
     },
   });
 };
@@ -106,8 +138,10 @@ export const useRetryInvestigation = () => {
     onMutate: async ({ caseId, runId }) => {
       await client.cancelQueries({ queryKey: key(caseId, runId) });
     },
-    onSuccess: (run) => {
+    onSuccess: async (run) => {
+      await client.cancelQueries({ queryKey: key(run.caseId, run.id) });
       client.setQueryData(key(run.caseId, run.id), run);
+      client.setQueryData(["latest-investigation", run.caseId], run);
     },
   });
 };

@@ -2,6 +2,8 @@
 
 Independent React, TypeScript, Vite and Ant Design application. Requires Node.js 24 and npm 11.
 
+Day 3 progress: the borrower Investigations tab now connects Run investigation, independent agent progress, cited evidence and failed-agent retries to the backend APIs. Controls require backend demo/model availability. Saved findings remain visible on refresh failures. Hosted Grok verification remains pending credentials; frontend tests use explicit synthetic responses. See [investigation behavior](docs/investigation-contract.md).
+
 From this folder:
 
 ```sh
