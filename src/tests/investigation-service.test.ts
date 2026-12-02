@@ -7,6 +7,8 @@ import type {
 } from "@src/models/investigation.model";
 import {
   getInvestigation,
+  getInvestigationCapabilities,
+  getLatestInvestigation,
   investigationIsRunning,
   retryInvestigation,
   startInvestigation,
@@ -59,6 +61,38 @@ const run = (): InvestigationRun => ({
 afterEach(() => vi.restoreAllMocks());
 
 describe("investigation API client", () => {
+  it("rejects malformed states and swapped agent identities before caching them", async () => {
+    const get = vi.spyOn(http, "get");
+    const invalid = run();
+    invalid.agents.cash_flow.agent = "repayment";
+    get.mockResolvedValue({ data: invalid });
+    await expect(getInvestigation("C-2084", "run-1")).rejects.toThrow(
+      "Invalid investigation response",
+    );
+    get.mockResolvedValue({ data: { ...run(), agents: null } });
+    await expect(getInvestigation("C-2084", "run-1")).rejects.toThrow(
+      "Invalid investigation response",
+    );
+    get.mockResolvedValue({ data: null });
+    await expect(getInvestigation("C-2084", "run-1")).rejects.toThrow(
+      "Invalid investigation response",
+    );
+  });
+
+  it("does not treat malformed availability or latest responses as an enabled empty case", async () => {
+    const get = vi.spyOn(http, "get").mockResolvedValue({
+      data: { enabled: "true", configured: true, syntheticOnly: true },
+    });
+    await expect(getInvestigationCapabilities()).rejects.toThrow(
+      "Invalid investigation availability",
+    );
+    get.mockResolvedValue({ data: {} });
+    await expect(getLatestInvestigation("C-2084")).rejects.toThrow(
+      "Invalid investigation response",
+    );
+    get.mockResolvedValue({ data: { run: null } });
+    await expect(getLatestInvestigation("C-2084")).resolves.toBeNull();
+  });
   it("starts with server-owned evidence and the supplied idempotency key", async () => {
     const post = vi.spyOn(http, "post").mockResolvedValue({ data: run() });
     await expect(
