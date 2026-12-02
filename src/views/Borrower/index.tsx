@@ -4,7 +4,6 @@ import {
   Card,
   Col,
   Descriptions,
-  Empty,
   Row,
   Skeleton,
   Space,
@@ -22,6 +21,7 @@ import { AssessmentPanel } from "./AssessmentPanel";
 import { Activity } from "./Activity";
 import { Evidence } from "./Evidence";
 import { RepaymentFindings } from "./RepaymentFindings";
+import { CashFlowFindings } from "./CashFlowFindings";
 import styles from "./borrower.module.scss";
 
 export const Borrower = () => {
@@ -108,12 +108,7 @@ export const Borrower = () => {
         <RepaymentFindings data={data} />
       </Col>
       <Col xs={24} md={12}>
-        <Card title="Cash-flow agent" extra={<Tag>Not started</Tag>}>
-          <Empty
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description="No investigation findings yet"
-          />
-        </Card>
+        <CashFlowFindings data={data} />
       </Col>
     </Row>
   );
