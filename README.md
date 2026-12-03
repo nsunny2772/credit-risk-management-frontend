@@ -56,3 +56,9 @@ Cash-flow changes are observations from verified statement periods; missing Augu
 The assessment mutation sends no financial inputs. It retains a UUID request key across unconfirmed retries and uses a new key after success. Failed refreshes or reruns preserve earlier results. Vite configuration and the separate API-origin setup remain unchanged.
 
 Verified: lint, strict types, seven frontend component tests, production build and a local browser walkthrough against the compiled API and isolated PostgreSQL. Day 2 features are delivered through feature-named task branches, with one commit per PR into dev. CI passes and the PR merges before the next feature commit is created. The earlier hourly batch schedule was removed at the user’s request. Main promotion and deployment remain separate actions.
+
+## Day 4 progress
+
+The borrower workspace Evidence tab now shows missing statement periods and lets the analyst save a request against the existing review case. Saved requests survive reload, repeated clicks are disabled while saving, and an uncertain failure retains the same request key for retry. The screen preserves missing coverage until evidence is verified; creating a request does not change repayments or the overdue result.
+
+This requires the backend evidence-request API and its explicitly enabled synthetic workflow (`EVIDENCE_ENABLED=true`). When that API is unavailable, the screen shows a retry action and disables requests. Statement upload, local OCR, verification and reassessment comparison are still in progress.
