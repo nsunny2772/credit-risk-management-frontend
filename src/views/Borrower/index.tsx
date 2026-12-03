@@ -19,6 +19,7 @@ import { formatDate, formatMoney } from "@src/shared/utils/format";
 import { AssessmentPanel } from "./AssessmentPanel";
 import { Activity } from "./Activity";
 import { Evidence } from "./Evidence";
+import { StatementRequests } from "./StatementRequests";
 import { InvestigationPanel } from "./InvestigationPanel";
 import styles from "./borrower.module.scss";
 
@@ -177,7 +178,16 @@ export const Borrower = () => {
           {
             key: "evidence",
             label: "Evidence",
-            children: <Evidence data={data} />,
+            children: (
+              <Space
+                direction="vertical"
+                size="large"
+                className={styles.fullWidth}
+              >
+                <StatementRequests key={data.reviewCase.id} data={data} />
+                <Evidence data={data} />
+              </Space>
+            ),
           },
           {
             key: "activity",
