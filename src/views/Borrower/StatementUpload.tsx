@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -13,33 +13,20 @@ import {
 
 import {
   useStatementDocuments,
-  useStatementSource,
   useUploadStatement,
 } from "@src/services/statement-document.service";
+import { StatementImage } from "./StatementImage";
+import { StatementReview } from "./StatementReview";
 import { formatDate } from "@src/shared/utils/format";
-
-export const StatementImage = ({ blob }: { blob: Blob }) => {
-  const image = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    const url = URL.createObjectURL(blob);
-    if (image.current) image.current.src = url;
-    return () => URL.revokeObjectURL(url);
-  }, [blob]);
-  return (
-    <img
-      ref={image}
-      alt="Original statement page 1"
-      style={{ width: "100%", maxWidth: 850, height: "auto" }}
-    />
-  );
-};
 
 export const StatementUpload = ({
   caseId,
   requestId,
+  readOnly = false,
 }: {
   caseId: string;
   requestId: string;
+  readOnly?: boolean;
 }) => {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<{
@@ -49,7 +36,6 @@ export const StatementUpload = ({
   const [error, setError] = useState<string | null>(null);
   const [documentId, setDocumentId] = useState<string | null>(null);
   const documents = useStatementDocuments(caseId, requestId, open);
-  const source = useStatementSource(caseId, open ? documentId : null);
   const upload = useUploadStatement();
   const input = useRef<HTMLInputElement>(null);
   const choose = (file: File | undefined) => {
@@ -84,10 +70,12 @@ export const StatementUpload = ({
   };
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Upload or view statement</Button>
+      <Button onClick={() => setOpen(true)}>
+        {readOnly ? "View verified statement" : "Upload or view statement"}
+      </Button>
       <Drawer
         title="Statement source"
-        width={900}
+        width={1300}
         open={open}
         onClose={() => setOpen(false)}
       >
@@ -98,16 +86,18 @@ export const StatementUpload = ({
             message="Synthetic statement only"
             description="Upload one PNG page, up to 3 MB and 2500 × 3500 pixels. Uploading preserves the original for review; it does not verify its values or change the overdue result."
           />
-          <label>
-            Choose synthetic statement PNG{" "}
-            <input
-              ref={input}
-              type="file"
-              accept="image/png"
-              disabled={upload.isPending}
-              onChange={(event) => choose(event.target.files?.[0])}
-            />
-          </label>
+          {!readOnly && (
+            <label>
+              Choose synthetic statement PNG{" "}
+              <input
+                ref={input}
+                type="file"
+                accept="image/png"
+                disabled={upload.isPending}
+                onChange={(event) => choose(event.target.files?.[0])}
+              />
+            </label>
+          )}
           {error && <Alert type="error" message={error} />}
           {upload.isError && (
             <Alert
@@ -175,29 +165,12 @@ export const StatementUpload = ({
               )}
             />
           )}
-          {documentId && (
-            <>
-              <Typography.Title level={5}>
-                Original statement · page 1
-              </Typography.Title>
-              {source.isPending ? (
-                <Spin />
-              ) : source.isError ? (
-                <Alert
-                  type="error"
-                  message="Original statement could not be loaded"
-                  action={
-                    <Button onClick={() => void source.refetch()}>
-                      Try again
-                    </Button>
-                  }
-                />
-              ) : (
-                source.data && (
-                  <StatementImage key={documentId} blob={source.data} />
-                )
-              )}
-            </>
+          {documentId && open && (
+            <StatementReview
+              key={documentId}
+              caseId={caseId}
+              documentId={documentId}
+            />
           )}
         </Space>
       </Drawer>

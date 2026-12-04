@@ -50,9 +50,13 @@ it("uploads the selected PNG as raw bytes and fetches the saved original as a bl
   const get = vi
     .spyOn(http, "get")
     .mockImplementation(async (path) =>
-      path.endsWith("/content")
-        ? { data: new Blob(["test"], { type: "image/png" }) }
-        : { data: { documents: saved ? [document] : [] } },
+      path.endsWith("/extractions")
+        ? { data: { extractions: [] } }
+        : path.endsWith("/verifications")
+          ? { data: { verifications: [] } }
+          : path.endsWith("/content")
+            ? { data: new Blob(["test"], { type: "image/png" }) }
+            : { data: { documents: saved ? [document] : [] } },
     );
   const post = vi.spyOn(http, "post").mockImplementation(async () => {
     saved = true;
