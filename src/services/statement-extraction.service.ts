@@ -94,6 +94,9 @@ export const useVerifyStatement = () => {
     retry: false,
     onSuccess: async (_data, variables) => {
       await Promise.all([
+        client.invalidateQueries({ queryKey: ["review-queue"] }),
+        client.invalidateQueries({ queryKey: ["portfolio"] }),
+        client.invalidateQueries({ queryKey: ["activity"] }),
         client.invalidateQueries({
           queryKey: [
             "statement-verifications",

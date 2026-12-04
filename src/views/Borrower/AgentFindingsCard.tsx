@@ -26,6 +26,7 @@ import { Evidence } from "./Evidence";
 export interface AgentFindingsProps {
   data: Pick<BorrowerWorkspace, "borrower" | "evidence">;
   caseId?: string;
+  historical?: boolean;
   attempt?: AgentAttempt;
   onRetry?: () => void;
   retrying?: boolean;
@@ -50,6 +51,7 @@ export const AgentFindingsCard = ({
   caseId,
   onRetry,
   retrying = false,
+  historical = false,
 }: AgentFindingsProps & { agent: AgentName }) => {
   const title = agent === "repayment" ? "Repayment agent" : "Cash-flow agent";
   const label = agent === "repayment" ? "repayment" : "cash-flow";
@@ -99,17 +101,20 @@ export const AgentFindingsCard = ({
                   : "blue"
             }
           >
-            {attempt ? statusLabels[attempt.status] : "Not started"}
+            {attempt
+              ? `${historical ? "Recorded: " : ""}${statusLabels[attempt.status]}`
+              : "Not started"}
           </Tag>
         }
       >
         <Space direction="vertical" size="middle" style={{ width: "100%" }}>
-          {(attempt?.status === "queued" || attempt?.status === "running") && (
-            <Space>
-              <Spin size="small" />
-              <Typography.Text>Checking {label} evidence</Typography.Text>
-            </Space>
-          )}
+          {!historical &&
+            (attempt?.status === "queued" || attempt?.status === "running") && (
+              <Space>
+                <Spin size="small" />
+                <Typography.Text>Checking {label} evidence</Typography.Text>
+              </Space>
+            )}
           {attempt?.status === "failed" && (
             <Alert
               type="error"

@@ -6,17 +6,20 @@ import {
   Descriptions,
   Drawer,
   Empty,
+  List,
   Space,
   Tag,
   Typography,
 } from "antd";
 
 import type { Policy } from "@src/models/borrower.model";
+import { usePolicyConfiguration } from "@src/services/workbench.service";
 import { usePolicies } from "@src/services/borrower.service";
 import { formatDate } from "@src/shared/utils/format";
 
 export const Policies = () => {
   const query = usePolicies();
+  const configuration = usePolicyConfiguration();
   const [selected, setSelected] = useState<Policy | null>(null);
 
   return (
@@ -33,6 +36,39 @@ export const Policies = () => {
         description="The RBI source is selected for the demo assessment date. Axis-specific checks remain Not configured until an approved source is available."
         style={{ marginBottom: 24 }}
       />
+      <Card title="Configured checks" style={{ marginBottom: 24 }}>
+        {configuration.isError ? (
+          <Alert
+            type="error"
+            message="Check configuration is unavailable"
+            action={
+              <Button onClick={() => void configuration.refetch()}>
+                Try again
+              </Button>
+            }
+          />
+        ) : (
+          <List
+            loading={configuration.isPending}
+            dataSource={configuration.data ?? []}
+            renderItem={(check) => (
+              <List.Item>
+                <Space direction="vertical">
+                  <Typography.Text strong>{check.name}</Typography.Text>
+                  <Tag
+                    color={check.status === "configured" ? "blue" : "default"}
+                  >
+                    {check.status === "configured"
+                      ? `Configured for ${check.assessmentDate}`
+                      : "Not configured"}
+                  </Tag>
+                  <Typography.Text>{check.description}</Typography.Text>
+                </Space>
+              </List.Item>
+            )}
+          />
+        )}
+      </Card>
       {query.isError ? (
         <Alert
           type="error"
@@ -61,7 +97,13 @@ export const Policies = () => {
                     }
                   >
                     {policy.configurationStatus === "source_verified"
-                      ? "Source verified · Rule pending"
+                      ? configuration.data?.some(
+                          (check) =>
+                            check.status === "configured" &&
+                            check.policyVersionId === policy.id,
+                        )
+                        ? "Configured for dated demo"
+                        : "Source verified · Reference only"
                       : "Not configured"}
                   </Tag>
                 }

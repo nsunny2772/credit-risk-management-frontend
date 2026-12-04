@@ -39,6 +39,8 @@ export const useRunAssessment = () => {
     retry: false,
     onSuccess: async (_data, variables) => {
       await Promise.all([
+        client.invalidateQueries({ queryKey: ["portfolio"] }),
+        client.invalidateQueries({ queryKey: ["activity"] }),
         client.invalidateQueries({
           queryKey: ["assessments", variables.caseId],
         }),

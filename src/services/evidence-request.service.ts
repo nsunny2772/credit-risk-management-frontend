@@ -45,6 +45,11 @@ export const useRequestStatement = () => {
       ).data,
     retry: false,
     onSuccess: async (_result, variables) => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["review-queue"] }),
+        client.invalidateQueries({ queryKey: ["portfolio"] }),
+        client.invalidateQueries({ queryKey: ["activity"] }),
+      ]);
       await client.invalidateQueries({
         queryKey: ["evidence-requests", variables.caseId],
       });
