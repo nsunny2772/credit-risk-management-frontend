@@ -37,6 +37,11 @@ export const Workbench = () => {
               key: "/borrowers/B-2084",
               label: <Link to="/borrowers/B-2084">Borrower workspace</Link>,
             },
+            {
+              key: "/review-queue",
+              label: <Link to="/review-queue">Review queue</Link>,
+            },
+            { key: "/audit", label: <Link to="/audit">Audit log</Link> },
             { key: "/policies", label: <Link to="/policies">Policies</Link> },
           ]}
         />

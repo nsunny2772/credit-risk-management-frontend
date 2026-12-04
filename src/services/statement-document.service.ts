@@ -76,6 +76,8 @@ export const useUploadStatement = () => {
     retry: false,
     onSuccess: async (_data, variables) => {
       await Promise.all([
+        client.invalidateQueries({ queryKey: ["review-queue"] }),
+        client.invalidateQueries({ queryKey: ["activity"] }),
         client.invalidateQueries({
           queryKey: [
             "statement-documents",

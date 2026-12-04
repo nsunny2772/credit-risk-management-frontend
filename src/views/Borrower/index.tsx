@@ -12,7 +12,7 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { useBorrower } from "@src/services/borrower.service";
 import { formatDate, formatMoney } from "@src/shared/utils/format";
@@ -26,6 +26,16 @@ import styles from "./borrower.module.scss";
 export const Borrower = () => {
   const { borrowerId = "" } = useParams();
   const query = useBorrower(borrowerId);
+  const [search, setSearch] = useSearchParams();
+  const requestedTab = search.get("tab") ?? "overview";
+  const activeTab = [
+    "overview",
+    "investigations",
+    "evidence",
+    "activity",
+  ].includes(requestedTab)
+    ? requestedTab
+    : "overview";
 
   if (query.isPending)
     return (
@@ -167,6 +177,8 @@ export const Borrower = () => {
         </Col>
       </Row>
       <Tabs
+        activeKey={activeTab}
+        onChange={(tab) => setSearch({ tab }, { replace: true })}
         size="large"
         items={[
           { key: "overview", label: "Overview", children: overview },
