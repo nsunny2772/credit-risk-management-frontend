@@ -25,6 +25,7 @@ import { Evidence } from "./Evidence";
 
 export interface AgentFindingsProps {
   data: Pick<BorrowerWorkspace, "borrower" | "evidence">;
+  caseId?: string;
   attempt?: AgentAttempt;
   onRetry?: () => void;
   retrying?: boolean;
@@ -46,6 +47,7 @@ export const AgentFindingsCard = ({
   agent,
   data,
   attempt,
+  caseId,
   onRetry,
   retrying = false,
 }: AgentFindingsProps & { agent: AgentName }) => {
@@ -243,6 +245,7 @@ export const AgentFindingsCard = ({
           <Evidence
             key={`${selected.collection}:${selected.recordId}`}
             data={data}
+            caseId={caseId}
             initialRecordId={selected.recordId}
           />
         )}

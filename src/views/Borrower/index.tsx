@@ -124,7 +124,7 @@ export const Borrower = () => {
       <div className={styles.meta}>
         <Tag>Synthetic case</Tag>
         <Typography.Text type="secondary">
-          Evidence as of {formatDate(data.borrower.assessmentDate)}
+          Financial assessment date {formatDate(data.borrower.assessmentDate)}
         </Typography.Text>
       </div>
       {query.isRefetchError && (
@@ -185,7 +185,7 @@ export const Borrower = () => {
                 className={styles.fullWidth}
               >
                 <StatementRequests key={data.reviewCase.id} data={data} />
-                <Evidence data={data} />
+                <Evidence data={data} caseId={data.reviewCase.id} />
               </Space>
             ),
           },

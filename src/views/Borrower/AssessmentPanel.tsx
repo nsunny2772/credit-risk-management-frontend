@@ -16,6 +16,7 @@ import {
   useRunAssessment,
 } from "@src/services/assessment.service";
 import { formatDate } from "@src/shared/utils/format";
+import { AssessmentComparison } from "./AssessmentComparison";
 import { AssessmentSummary } from "./AssessmentSummary";
 import { Evidence } from "./Evidence";
 import { CalculationDrawer } from "./CalculationDrawer";
@@ -90,6 +91,7 @@ export const AssessmentPanel = ({ caseId }: { caseId: string }) => {
         pending={run.isPending}
         failed={run.isError}
       />
+      <AssessmentComparison assessments={saved} />
       <CalculationDrawer
         onEvidence={setRecordId}
         assessment={selected}
@@ -105,6 +107,7 @@ export const AssessmentPanel = ({ caseId }: { caseId: string }) => {
         {selected && recordId && (
           <Evidence
             key={`${selected.id}:${recordId}`}
+            caseId={selected.caseId}
             data={selected.inputs}
             initialRecordId={recordId}
           />
