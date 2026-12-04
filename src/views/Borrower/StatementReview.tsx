@@ -23,9 +23,11 @@ import { StatementReviewForm } from "./StatementReviewForm";
 export const StatementReview = ({
   caseId,
   documentId,
+  readOnly = false,
 }: {
   caseId: string;
   documentId: string;
+  readOnly?: boolean;
 }) => {
   const source = useStatementSource(caseId, documentId);
   const extractions = useStatementExtractions(caseId, documentId);
@@ -68,7 +70,10 @@ export const StatementReview = ({
       <Button
         onClick={() => void start()}
         disabled={
-          Boolean(verification) || !extractions.isSuccess || Boolean(running)
+          readOnly ||
+          Boolean(verification) ||
+          !extractions.isSuccess ||
+          Boolean(running)
         }
         loading={mutation.isPending}
       >
@@ -177,7 +182,7 @@ export const StatementReview = ({
                 caseId={caseId}
                 documentId={documentId}
                 extraction={active}
-                ready={verifications.isSuccess && source.isSuccess}
+                ready={!readOnly && verifications.isSuccess && source.isSuccess}
                 verification={verification}
                 onSource={setRegions}
               />

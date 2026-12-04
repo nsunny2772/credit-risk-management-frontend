@@ -128,3 +128,18 @@ it("disables requests when the server reports unavailable workflow access", asyn
   ).toBeDisabled();
   expect(post).not.toHaveBeenCalled();
 });
+
+it("keeps the original viewer available after a request is fulfilled", async () => {
+  vi.spyOn(http, "get").mockResolvedValue({
+    data: {
+      requests: [
+        { ...saved, status: "fulfilled", fulfilledAt: "2026-12-04T00:00:00Z" },
+      ],
+    },
+  });
+  show();
+  expect(await screen.findByText("Statement verified")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "View verified statement" }),
+  ).toBeInTheDocument();
+});

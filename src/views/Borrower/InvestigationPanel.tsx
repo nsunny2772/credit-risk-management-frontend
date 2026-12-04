@@ -164,6 +164,7 @@ export const InvestigationPanel = ({ data }: { data: BorrowerWorkspace }) => {
       <Row gutter={[20, 20]} style={{ width: "100%" }}>
         <Col xs={24} md={12}>
           <RepaymentFindings
+            caseId={caseId}
             data={snapshot}
             attempt={run?.agents.repayment}
             onRetry={ready ? () => retryAgent("repayment") : undefined}
@@ -172,6 +173,7 @@ export const InvestigationPanel = ({ data }: { data: BorrowerWorkspace }) => {
         </Col>
         <Col xs={24} md={12}>
           <CashFlowFindings
+            caseId={caseId}
             data={snapshot}
             attempt={run?.agents.cash_flow}
             onRetry={ready ? () => retryAgent("cash_flow") : undefined}

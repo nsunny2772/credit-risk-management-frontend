@@ -13,6 +13,7 @@ import {
 } from "antd";
 
 import type { BorrowerWorkspace } from "@src/models/borrower.model";
+import { DocumentSource } from "./DocumentSource";
 import { formatDate, formatMoney, formatMonth } from "@src/shared/utils/format";
 
 const labels: Record<string, string> = {
@@ -41,9 +42,11 @@ const labels: Record<string, string> = {
 export const Evidence = ({
   data,
   initialRecordId,
+  caseId,
 }: {
   data: Pick<BorrowerWorkspace, "borrower" | "evidence">;
   initialRecordId?: string;
+  caseId?: string;
 }) => {
   const [selected, setSelected] = useState<object | null>(
     () =>
@@ -52,6 +55,14 @@ export const Evidence = ({
         .find((row) => row.id === initialRecordId) ?? null,
   );
   const evidence = data.evidence;
+  const documentSource =
+    selected &&
+    "sourceRef" in selected &&
+    typeof selected.sourceRef === "string"
+      ? /^document:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):page:1(?::row:([1-9]|[1-4]\d|50))?$/i.exec(
+          selected.sourceRef,
+        )
+      : null;
   const view = (record: object) => (
     <Button type="link" onClick={() => setSelected(record)}>
       View record
@@ -325,6 +336,13 @@ export const Evidence = ({
                 ),
               }))}
             />
+            {caseId && documentSource && (
+              <DocumentSource
+                caseId={caseId}
+                documentId={documentSource[1]!}
+                row={documentSource[2]}
+              />
+            )}
             {"reference" in selected && (
               <>
                 <Typography.Title level={5}>

@@ -170,6 +170,7 @@ export const StatementUpload = ({
               key={documentId}
               caseId={caseId}
               documentId={documentId}
+              readOnly={readOnly}
             />
           )}
         </Space>
