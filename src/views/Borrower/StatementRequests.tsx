@@ -80,13 +80,20 @@ export const StatementRequests = ({
               key: "action",
               render: (_, statement) => {
                 const request = requests.data?.find(
-                  (row) =>
-                    row.statementId === statement.id && row.status === "open",
+                  (row) => row.statementId === statement.id,
                 );
                 if (request)
                   return (
                     <Space direction="vertical" size={0}>
-                      <Tag color="blue">Statement requested</Tag>
+                      <Tag
+                        color={
+                          request.status === "fulfilled" ? "green" : "blue"
+                        }
+                      >
+                        {request.status === "fulfilled"
+                          ? "Statement verified"
+                          : "Statement requested"}
+                      </Tag>
                       <Typography.Text type="secondary">
                         {formatDate(request.createdAt)}
                       </Typography.Text>
@@ -94,6 +101,7 @@ export const StatementRequests = ({
                         key={request.id}
                         caseId={caseId}
                         requestId={request.id}
+                        readOnly={request.status === "fulfilled"}
                       />
                     </Space>
                   );
