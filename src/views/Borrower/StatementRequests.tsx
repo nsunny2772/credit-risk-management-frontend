@@ -6,6 +6,7 @@ import {
   useEvidenceRequests,
   useRequestStatement,
 } from "@src/services/evidence-request.service";
+import { StatementUpload } from "./StatementUpload";
 import { formatDate, formatMonth } from "@src/shared/utils/format";
 
 export const StatementRequests = ({
@@ -89,6 +90,11 @@ export const StatementRequests = ({
                       <Typography.Text type="secondary">
                         {formatDate(request.createdAt)}
                       </Typography.Text>
+                      <StatementUpload
+                        key={request.id}
+                        caseId={caseId}
+                        requestId={request.id}
+                      />
                     </Space>
                   );
                 if (statement.status !== "missing")
