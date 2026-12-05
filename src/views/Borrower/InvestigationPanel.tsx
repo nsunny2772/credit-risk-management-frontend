@@ -11,7 +11,7 @@ import {
   useRetryInvestigation,
   useStartInvestigation,
 } from "@src/services/investigation.service";
-import { formatDate } from "@src/shared/utils/format";
+import { formatDateTime } from "@src/shared/utils/format";
 import { CashFlowFindings } from "./CashFlowFindings";
 import { RepaymentFindings } from "./RepaymentFindings";
 
@@ -98,7 +98,7 @@ export const InvestigationPanel = ({ data }: { data: BorrowerWorkspace }) => {
         </Button>
         {run && (
           <Typography.Text type="secondary">
-            Saved run {run.id.slice(0, 8)} · {formatDate(run.createdAt)}
+            Saved run {run.id.slice(0, 8)} · {formatDateTime(run.createdAt)}
           </Typography.Text>
         )}
       </Space>

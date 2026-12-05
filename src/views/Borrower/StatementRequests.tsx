@@ -7,7 +7,7 @@ import {
   useRequestStatement,
 } from "@src/services/evidence-request.service";
 import { StatementUpload } from "./StatementUpload";
-import { formatDate, formatMonth } from "@src/shared/utils/format";
+import { formatDateTime, formatMonth } from "@src/shared/utils/format";
 
 export const StatementRequests = ({
   data,
@@ -95,7 +95,7 @@ export const StatementRequests = ({
                           : "Statement requested"}
                       </Tag>
                       <Typography.Text type="secondary">
-                        {formatDate(request.createdAt)}
+                        {formatDateTime(request.createdAt)}
                       </Typography.Text>
                       <StatementUpload
                         key={request.id}

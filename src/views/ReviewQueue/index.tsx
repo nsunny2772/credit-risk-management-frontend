@@ -13,7 +13,7 @@ import {
 import { Link } from "react-router-dom";
 
 import { useReviewQueue } from "@src/services/workbench.service";
-import { formatDate, formatMonth } from "@src/shared/utils/format";
+import { formatDateTime, formatMonth } from "@src/shared/utils/format";
 
 export const ReviewQueue = () => {
   const query = useReviewQueue();
@@ -118,7 +118,7 @@ export const ReviewQueue = () => {
                 {
                   title: "Requested",
                   dataIndex: "createdAt",
-                  render: formatDate,
+                  render: formatDateTime,
                 },
                 {
                   title: "Status",

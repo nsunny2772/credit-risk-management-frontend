@@ -15,7 +15,7 @@ import {
   useAssessments,
   useRunAssessment,
 } from "@src/services/assessment.service";
-import { formatDate } from "@src/shared/utils/format";
+import { formatDateTime } from "@src/shared/utils/format";
 import { AssessmentComparison } from "./AssessmentComparison";
 import { AssessmentSummary } from "./AssessmentSummary";
 import { Evidence } from "./Evidence";
@@ -79,7 +79,7 @@ export const AssessmentPanel = ({ caseId }: { caseId: string }) => {
             style={{ width: "min(100%, 460px)" }}
             options={saved.map((item, index) => ({
               value: item.id,
-              label: `${index === 0 ? "Latest" : "Earlier"} · ${formatDate(item.assessedAt)} · ${item.id.slice(0, 8)}`,
+              label: `${index === 0 ? "Latest" : "Earlier"} · ${formatDateTime(item.assessedAt)} · ${item.id.slice(0, 8)}`,
             }))}
           />
         </div>

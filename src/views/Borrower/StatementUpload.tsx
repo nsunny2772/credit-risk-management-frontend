@@ -17,7 +17,7 @@ import {
 } from "@src/services/statement-document.service";
 import { StatementImage } from "./StatementImage";
 import { StatementReview } from "./StatementReview";
-import { formatDate } from "@src/shared/utils/format";
+import { formatDateTime } from "@src/shared/utils/format";
 
 export const StatementUpload = ({
   caseId,
@@ -122,7 +122,11 @@ export const StatementUpload = ({
           {upload.isSuccess && !selected && (
             <Alert
               type="success"
-              message="Original statement saved; verification is pending"
+              message={
+                readOnly
+                  ? "Original statement preserved"
+                  : "Original statement saved; verification is pending"
+              }
             />
           )}
           <Divider>Saved source documents</Divider>
@@ -154,7 +158,7 @@ export const StatementUpload = ({
                         setDocumentId(item.id);
                       }}
                     >
-                      View source uploaded {formatDate(item.createdAt)}
+                      View source uploaded {formatDateTime(item.createdAt)}
                     </Button>
                     <Typography.Text type="secondary">
                       {item.width} × {item.height} pixels · SHA-256{" "}
