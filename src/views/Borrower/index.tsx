@@ -168,7 +168,9 @@ export const Borrower = () => {
             <Statistic
               title="Missing statements"
               value={data.summary.missingStatementMonths}
-              suffix="month"
+              suffix={
+                data.summary.missingStatementMonths === 1 ? "month" : "months"
+              }
             />
             <Typography.Text type="secondary">
               Expected completed periods

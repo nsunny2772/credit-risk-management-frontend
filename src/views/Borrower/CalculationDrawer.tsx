@@ -193,8 +193,19 @@ export const CalculationDrawer = ({
             },
             {
               key: "scope",
-              label: "Scope",
-              children: assessment.inputs.policy.scope,
+              label: "Stored scope notes at ingestion",
+              children: (
+                <>
+                  <Typography.Paragraph>
+                    {assessment.inputs.policy.scope}
+                  </Typography.Paragraph>
+                  <Typography.Text type="secondary">
+                    These notes are preserved from ingestion. The saved result
+                    records the dated demo criterion; bank production approval
+                    is separate.
+                  </Typography.Text>
+                </>
+              ),
             },
             {
               key: "hash",

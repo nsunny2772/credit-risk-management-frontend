@@ -15,7 +15,7 @@ const document = {
   height: 2339,
   createdAt: "2026-12-04T00:00:00Z",
 };
-const show = () =>
+const show = (readOnly = false) =>
   render(
     <QueryClientProvider
       client={
@@ -27,7 +27,11 @@ const show = () =>
         })
       }
     >
-      <StatementUpload caseId="C-2084" requestId="request-1" />
+      <StatementUpload
+        caseId="C-2084"
+        requestId="request-1"
+        readOnly={readOnly}
+      />
     </QueryClientProvider>,
   );
 beforeEach(() => {
@@ -145,5 +149,30 @@ it("rejects an oversized PNG before making an upload request", async () => {
   expect(
     screen.queryByRole("button", { name: "Upload for verification" }),
   ).not.toBeInTheDocument();
+  expect(post).not.toHaveBeenCalled();
+});
+
+it("keeps a fulfilled request source read-only even when extraction APIs are available", async () => {
+  vi.spyOn(http, "get").mockImplementation(async (path) => {
+    if (path.endsWith("/content"))
+      return { data: new Blob(["synthetic"], { type: "image/png" }) };
+    if (path.endsWith("/extractions")) return { data: { extractions: [] } };
+    if (path.endsWith("/verifications")) return { data: { verifications: [] } };
+    return { data: { documents: [document] } };
+  });
+  const post = vi.spyOn(http, "post");
+  show(true);
+  await userEvent.click(
+    screen.getByRole("button", { name: "View verified statement" }),
+  );
+  expect(
+    screen.queryByLabelText("Choose synthetic statement PNG"),
+  ).not.toBeInTheDocument();
+  await userEvent.click(
+    await screen.findByRole("button", { name: /View source uploaded/ }),
+  );
+  expect(
+    await screen.findByRole("button", { name: "Extract statement locally" }),
+  ).toBeDisabled();
   expect(post).not.toHaveBeenCalled();
 });

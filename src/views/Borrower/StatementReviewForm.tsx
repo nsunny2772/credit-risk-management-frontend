@@ -56,7 +56,7 @@ export const SourceHint = ({
     <Tag color={field.uncertain ? "orange" : "default"}>
       {field.confidence === null
         ? "Not read"
-        : `${Math.round(field.confidence * 100)}% confidence`}
+        : `${Math.floor(field.confidence * 1000) / 10}% confidence`}
     </Tag>
     {field.regionIds.length > 0 && (
       <Button

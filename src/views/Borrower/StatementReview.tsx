@@ -147,28 +147,39 @@ export const StatementReview = ({
       ))}
       <Row gutter={[24, 24]}>
         <Col xs={24} lg={12}>
-          <Typography.Title level={5}>
-            Original statement · page 1
-          </Typography.Title>
-          {source.isPending ? (
-            <Spin />
-          ) : source.isError ? (
-            <Alert
-              type="error"
-              message="Original statement could not be loaded"
-              action={
-                <Button onClick={() => void source.refetch()}>Try again</Button>
-              }
-            />
-          ) : (
-            source.data && (
-              <StatementImage
-                blob={source.data}
-                regions={active?.result?.regions}
-                selected={regions}
+          <div
+            style={{
+              position: "sticky",
+              top: 0,
+              maxHeight: "75vh",
+              overflow: "auto",
+            }}
+          >
+            <Typography.Title level={5}>
+              Original statement · page 1
+            </Typography.Title>
+            {source.isPending ? (
+              <Spin />
+            ) : source.isError ? (
+              <Alert
+                type="error"
+                message="Original statement could not be loaded"
+                action={
+                  <Button onClick={() => void source.refetch()}>
+                    Try again
+                  </Button>
+                }
               />
-            )
-          )}
+            ) : (
+              source.data && (
+                <StatementImage
+                  blob={source.data}
+                  regions={active?.result?.regions}
+                  selected={regions}
+                />
+              )
+            )}
+          </div>
         </Col>
         <Col xs={24} lg={12}>
           {active ? (

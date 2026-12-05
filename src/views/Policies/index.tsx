@@ -139,7 +139,15 @@ export const Policies = () => {
                 {selected.passage}
               </Typography.Paragraph>
             </Card>
+            <Typography.Title level={5}>
+              Stored scope notes at ingestion
+            </Typography.Title>
             <Typography.Paragraph>{selected.scope}</Typography.Paragraph>
+            <Typography.Paragraph type="secondary">
+              These notes are preserved from ingestion. Current dated demo
+              configuration is listed above; bank production approval is
+              separate.
+            </Typography.Paragraph>
             <Descriptions
               column={1}
               items={[

@@ -18,3 +18,9 @@ export const formatMonth = (date: string) =>
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(date));
+
+export const formatDateTime = (value: string) =>
+  new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "medium",
+  }).format(new Date(value));
