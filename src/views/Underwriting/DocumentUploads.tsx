@@ -18,6 +18,7 @@ import axios from "axios";
 
 import {
   documentApi,
+  DocumentType,
   documentFileMetadata,
   type NewDocument,
   type UploadedDocument,
@@ -80,13 +81,13 @@ export const DocumentUploads = ({
   subject,
   organizationId,
   role,
-  kind,
+  type,
   applicationId,
 }: {
   subject: string;
   organizationId: string;
   role: string;
-  kind: "policy" | "borrower";
+  type: "policy" | "borrower";
   applicationId?: string;
 }) => {
   const client = useQueryClient();
@@ -111,17 +112,17 @@ export const DocumentUploads = ({
       subject,
       organizationId,
       "documents",
-      kind,
+      type,
       applicationId,
       after,
     ],
-    queryFn: () => documentApi.list(organizationId, kind, applicationId, after),
+    queryFn: () => documentApi.list(organizationId, type, applicationId, after),
   });
   const canUpload =
-    (kind === "policy"
+    (type === DocumentType.POLICY
       ? ["owner", "admin"]
       : ["owner", "admin", "analyst"]
-    ).includes(role) && kind === "policy";
+    ).includes(role) && type === DocumentType.POLICY;
   const [form] = Form.useForm();
   const upload = useMutation({
     mutationFn: async (values: {
@@ -133,14 +134,14 @@ export const DocumentUploads = ({
     }) => {
       if (!file) throw new Error("Choose the original document");
       setProgress(0);
-      const metadata = await documentFileMetadata(file, kind);
+      const metadata = await documentFileMetadata(file, type);
       const input: NewDocument = {
         ...metadata,
-        kind,
+        type,
         title: values.title,
-        ...(kind === "policy"
+        ...(type === DocumentType.POLICY
           ? {
-              documentType: "policy",
+              documentType: DocumentType.POLICY,
               policyKey: values.policyKey,
               policyVersion: values.policyVersion,
               productCode: values.productCode,
@@ -177,7 +178,7 @@ export const DocumentUploads = ({
   return (
     <Card
       title={
-        kind === "policy"
+        type === DocumentType.POLICY
           ? "Organization policy documents"
           : "Borrower documents"
       }
@@ -223,7 +224,7 @@ export const DocumentUploads = ({
             >
               <Input />
             </Form.Item>
-            {kind === "policy" ? (
+            {type === DocumentType.POLICY ? (
               <>
                 <Form.Item
                   label="Policy identifier"
@@ -275,20 +276,22 @@ export const DocumentUploads = ({
             <Form.Item
               label="Original file"
               extra={
-                kind === "policy"
+                type === DocumentType.POLICY
                   ? "PDF · up to 20 MB"
                   : "PDF, PNG, JPEG or CSV · up to 20 MB"
               }
             >
               <input
                 aria-label={
-                  kind === "policy"
+                  type === DocumentType.POLICY
                     ? "Choose policy document"
                     : "Choose borrower document"
                 }
                 type="file"
                 accept={
-                  kind === "policy" ? ".pdf" : ".pdf,.png,.jpg,.jpeg,.csv"
+                  type === DocumentType.POLICY
+                    ? ".pdf"
+                    : ".pdf,.png,.jpg,.jpeg,.csv"
                 }
                 disabled={
                   capabilities.data?.storage !== "configured" ||
@@ -339,7 +342,7 @@ export const DocumentUploads = ({
           <Table
             rowKey="id"
             loading={documents.isPending}
-            dataSource={documents.data?.documents ?? []}
+            dataSource={documents.data?.attachments ?? []}
             pagination={false}
             scroll={{ x: 760 }}
             columns={[
@@ -352,7 +355,7 @@ export const DocumentUploads = ({
                     <Typography.Text type="secondary">
                       {row.fileName} · {(row.byteSize / 1024).toFixed(1)} KB
                     </Typography.Text>
-                    {kind === "policy" && (
+                    {type === DocumentType.POLICY && (
                       <Typography.Text>
                         {row.productCode} · {row.policyVersion}
                       </Typography.Text>

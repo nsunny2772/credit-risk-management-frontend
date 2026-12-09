@@ -131,7 +131,7 @@ export const UnderwritingWorkspace = ({ subject }: { subject: string }) => {
           subject={subject}
           organizationId={organizationId!}
           role={selected.role}
-          kind="policy"
+          type="policy"
         />
       )}
       {selected && (
@@ -243,7 +243,7 @@ export const UnderwritingWorkspace = ({ subject }: { subject: string }) => {
           subject={subject}
           organizationId={organizationId!}
           role={selected.role}
-          kind="borrower"
+          type="borrower"
           applicationId={applicationId}
         />
       )}

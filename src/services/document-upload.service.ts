@@ -2,9 +2,14 @@ import axios from "axios";
 
 import { underwritingHttp } from "@src/services/underwriting.service";
 
+export enum DocumentType {
+  POLICY = "policy",
+  BORROWER = "borrower",
+}
+
 export interface UploadedDocument {
   id: string;
-  kind: "policy" | "borrower";
+  type: "policy" | "borrower";
   applicationId: string | null;
   documentType: string;
   title: string;
@@ -22,7 +27,7 @@ export interface UploadedDocument {
   processingStatus: "not_started";
 }
 export interface NewDocument {
-  kind: "policy" | "borrower";
+  type: "policy" | "borrower";
   applicationId?: string;
   documentType: string;
   title: string;
@@ -46,16 +51,16 @@ export const documentApi = {
     ).data,
   list: async (
     organizationId: string,
-    kind: string,
+    type: string,
     applicationId?: string,
     after?: string,
   ) =>
     (
       await underwritingHttp.get<{
-        documents: UploadedDocument[];
+        attachments: UploadedDocument[];
         nextCursor: string | null;
       }>(`/organizations/${organizationId}/documents`, {
-        params: { kind, applicationId, after },
+        params: { type, applicationId, after },
       })
     ).data,
   reserve: async (organizationId: string, input: NewDocument, key: string) =>
@@ -111,7 +116,7 @@ export const documentApi = {
 };
 export const documentFileMetadata = async (
   file: File,
-  kind: "policy" | "borrower",
+  type: "policy" | "borrower",
 ) => {
   if (file.size < 1 || file.size > 20 * 1024 * 1024)
     throw new Error("Choose a nonempty file no larger than 20 MB");
@@ -124,9 +129,12 @@ export const documentFileMetadata = async (
     csv: "text/csv",
   };
   const mediaType = types[extension ?? ""];
-  if (!mediaType || (kind === "policy" && mediaType !== "application/pdf"))
+  if (
+    !mediaType ||
+    (type === DocumentType.POLICY && mediaType !== "application/pdf")
+  )
     throw new Error(
-      kind === "policy"
+      type === DocumentType.POLICY
         ? "Choose a PDF policy document"
         : "Choose a PDF, PNG, JPEG or CSV document",
     );

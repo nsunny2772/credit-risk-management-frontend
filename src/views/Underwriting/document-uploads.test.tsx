@@ -11,7 +11,7 @@ import { DocumentUploads } from "@src/views/Underwriting/DocumentUploads";
 
 const document: UploadedDocument = {
   id: "doc-1",
-  kind: "policy",
+  type: "policy",
   applicationId: null,
   documentType: "policy",
   title: "SME policy",
@@ -43,7 +43,7 @@ const show = (role = "owner") =>
         subject="user-a"
         organizationId="bank-a"
         role={role}
-        kind="policy"
+        type="policy"
       />
     </QueryClientProvider>,
   );
@@ -56,7 +56,7 @@ it("disables uploads honestly when private storage is not configured", async () 
     borrowerFormats: [],
   });
   vi.spyOn(documentApi, "list").mockResolvedValue({
-    documents: [],
+    attachments: [],
     nextCursor: null,
   });
   show();
@@ -76,7 +76,7 @@ it("preserves read-only access and keeps stored originals unprocessed rather tha
     borrowerFormats: [],
   });
   vi.spyOn(documentApi, "list").mockResolvedValue({
-    documents: [document],
+    attachments: [document],
     nextCursor: null,
   });
   vi.spyOn(documentApi, "download").mockResolvedValue({
