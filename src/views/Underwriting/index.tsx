@@ -24,6 +24,7 @@ import { authConfigured, getAuthClient } from "@src/services/auth.service";
 import { underwritingApi } from "@src/services/underwriting.service";
 import { formatMoney, formatDateTime } from "@src/shared/utils/format";
 import { ApplicationForm } from "./ApplicationForm";
+import { DocumentUploads } from "./DocumentUploads";
 import { SignIn } from "./SignIn";
 
 export const UnderwritingWorkspace = ({ subject }: { subject: string }) => {
@@ -123,6 +124,15 @@ export const UnderwritingWorkspace = ({ subject }: { subject: string }) => {
       )}
       {!selected && Boolean(organizations.data.length) && (
         <Empty description="Select an organization to view its applications" />
+      )}
+      {selected && (
+        <DocumentUploads
+          key={organizationId + "-policies"}
+          subject={subject}
+          organizationId={organizationId!}
+          role={selected.role}
+          kind="policy"
+        />
       )}
       {selected && (
         <>
@@ -226,6 +236,16 @@ export const UnderwritingWorkspace = ({ subject }: { subject: string }) => {
             )}
           </Modal>
         </>
+      )}
+      {selected && applicationId && workspace.data && (
+        <DocumentUploads
+          key={organizationId + "-" + applicationId}
+          subject={subject}
+          organizationId={organizationId!}
+          role={selected.role}
+          kind="borrower"
+          applicationId={applicationId}
+        />
       )}
       {selected && applicationId && (
         <Card title="Application workspace">
