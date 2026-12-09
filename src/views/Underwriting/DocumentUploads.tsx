@@ -51,7 +51,7 @@ const DocumentDownload = ({
     );
     return () => clearTimeout(timer);
   }, [data, reset]);
-  if (document.status !== "stored")
+  if (document.status !== "UPLOADED")
     return (
       <Typography.Text type="secondary">
         Select the original file to retry its upload
@@ -117,9 +117,11 @@ export const DocumentUploads = ({
     ],
     queryFn: () => documentApi.list(organizationId, kind, applicationId, after),
   });
-  const canUpload = (
-    kind === "policy" ? ["owner", "admin"] : ["owner", "admin", "analyst"]
-  ).includes(role);
+  const canUpload =
+    (kind === "policy"
+      ? ["owner", "admin"]
+      : ["owner", "admin", "analyst"]
+    ).includes(role) && kind === "policy";
   const [form] = Form.useForm();
   const upload = useMutation({
     mutationFn: async (values: {
@@ -154,13 +156,14 @@ export const DocumentUploads = ({
         attempt.current.key,
       );
       const saved =
-        reserved.status === "stored"
+        reserved.status === "UPLOADED"
           ? reserved
           : await documentApi.upload(
               organizationId,
               reserved.id,
               file,
               setProgress,
+              reserved.upload!,
             );
       setProgress(100);
       return saved;
@@ -362,8 +365,8 @@ export const DocumentUploads = ({
                 dataIndex: "status",
                 render: (status: string) => (
                   <Space direction="vertical">
-                    <Tag color={status === "stored" ? "blue" : "orange"}>
-                      {status === "stored"
+                    <Tag color={status === "UPLOADED" ? "blue" : "orange"}>
+                      {status === "UPLOADED"
                         ? "Original stored"
                         : "Awaiting upload"}
                     </Tag>

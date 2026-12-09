@@ -1,3 +1,5 @@
+import axios from "axios";
+
 import { underwritingHttp } from "@src/services/underwriting.service";
 
 export interface UploadedDocument {
@@ -13,7 +15,8 @@ export interface UploadedDocument {
   mediaType: string;
   byteSize: number;
   sha256: string;
-  status: "awaiting_upload" | "stored";
+  status: "UPLOAD_PENDING" | "UPLOADED";
+  policyVersionId?: string | null;
   createdAt: string;
   storedAt: string | null;
   processingStatus: "not_started";
@@ -57,34 +60,48 @@ export const documentApi = {
     ).data,
   reserve: async (organizationId: string, input: NewDocument, key: string) =>
     (
-      await underwritingHttp.post<UploadedDocument>(
-        `/organizations/${organizationId}/documents`,
-        input,
-        { headers: { "Idempotency-Key": key } },
-      )
+      await underwritingHttp.post<
+        UploadedDocument & {
+          upload: {
+            url: string;
+            headers: Record<string, string>;
+            expiresIn: number;
+          } | null;
+        }
+      >(`/organizations/${organizationId}/documents`, input, {
+        headers: { "Idempotency-Key": key },
+      })
     ).data,
   upload: async (
     organizationId: string,
     id: string,
     file: File,
     onProgress: (progress: number) => void,
-  ) =>
-    (
-      await underwritingHttp.put<UploadedDocument>(
-        `/organizations/${organizationId}/documents/${id}/content`,
-        file,
-        {
-          headers: { "Content-Type": "application/octet-stream" },
-          timeout: 120000,
-          onUploadProgress: (event) => {
-            if (event.total)
-              onProgress(
-                Math.min(99, Math.round((event.loaded / event.total) * 100)),
-              );
-          },
+    upload: { url: string; headers: Record<string, string> },
+  ) => {
+    try {
+      await axios.put(upload.url, file, {
+        headers: upload.headers,
+        withCredentials: false,
+        timeout: 120000,
+        onUploadProgress: (event) => {
+          if (event.total)
+            onProgress(
+              Math.min(99, Math.round((event.loaded / event.total) * 100)),
+            );
         },
+      });
+    } catch {
+      throw new Error(
+        "Direct storage upload failed or expired. Retry to request a fresh upload URL.",
+      );
+    }
+    return (
+      await underwritingHttp.post<UploadedDocument>(
+        `/organizations/${organizationId}/documents/${id}/complete`,
       )
-    ).data,
+    ).data;
+  },
   download: async (organizationId: string, id: string) =>
     (
       await underwritingHttp.get<{ url: string; expiresAt: string }>(

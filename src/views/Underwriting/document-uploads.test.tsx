@@ -22,7 +22,7 @@ const document: UploadedDocument = {
   mediaType: "application/pdf",
   byteSize: 100,
   sha256: "a".repeat(64),
-  status: "stored",
+  status: "UPLOADED",
   createdAt: "2026-12-09T10:00:00Z",
   storedAt: "2026-12-09T10:01:00Z",
   processingStatus: "not_started",

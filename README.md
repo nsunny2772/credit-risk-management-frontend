@@ -19,4 +19,4 @@ This feature delivers the new application workspace and identity client. Policy 
 
 ## Original uploads
 
-The organization workspace includes policy uploads and per-application borrower documents, with role-aware controls, upload progress, retry-safe reservations and temporary downloads. Missing backend storage configuration disables upload controls. Stored originals are labeled unprocessed and unverified; uploading does not approve policies, run OCR or index documents. Cloud credentials belong only in backend configuration. Live S3 verification is pending user configuration.
+Policy uploads initialize a reservation, PUT directly to private S3 using the returned signed headers, and confirm only after storage success. The signed request uses a separate HTTP client without application authentication headers or cookies. Retry initialization refreshes expired URLs and recovers already-uploaded originals. Stored documents remain unprocessed and unverified. New borrower uploads are deferred; existing originals remain viewable. Backend AWS credentials and bucket CORS must be configured for live use.
