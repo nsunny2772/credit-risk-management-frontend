@@ -58,3 +58,7 @@ Integration settings belong in backend/.env: Cohere API key plus explicit embedd
 With backend `LOCAL_WORKSPACE_ENABLED=true`, leave `VITE_WORKSPACE_ID` empty. The service resolves the server-managed workspace from `/api/underwriting/workspace` and shares it across all API paths. Failed resolution is retried on the next request; it never falls back to sample records. Set `VITE_WORKBENCH_PREVIEW=true` explicitly for the read-only UI preview. The normal default now uses real APIs.
 
 The desktop UI makes no login/token requests. Existing JWT requirements outside backend local mode remain; missing access returns an error. API and provider integration have not been exercised; only static checks run.
+
+## Policy processing progress
+
+Policy lists refresh while extraction/chunking is active, and the source drawer shows embedding-run status with a manual refresh action. Automatic refresh is bounded to 24 successful updates at five-second intervals and stops on errors. Source extraction now supports page navigation. Indexing is technical processing, not policy approval. No upload, worker or provider calls were exercised.
