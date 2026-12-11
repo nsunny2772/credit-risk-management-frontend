@@ -1,4 +1,4 @@
-name: CI
+name: Frontend CI/CD
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
@@ -41,3 +41,106 @@ jobs:
 
       - name: Run application checks
         run: npm run check
+
+  deploy:
+    name: deploy frontend
+    needs: check
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.FRONTEND_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: frontend-production
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: frontend-production-deploy
+      cancel-in-progress: false
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+      DEPLOY_ROLE_ARN: ${{ vars.FRONTEND_AWS_ROLE_ARN }}
+      HOSTING_BUCKET: ${{ vars.FRONTEND_S3_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.FRONTEND_CLOUDFRONT_DISTRIBUTION_ID }}
+      FRONTEND_MODE: ${{ vars.FRONTEND_MODE || 'preview' }}
+      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      VITE_WORKSPACE_ID: ${{ vars.VITE_WORKSPACE_ID }}
+    steps:
+      - name: Check deployment settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$DEPLOY_ROLE_ARN" =~ ^arn:aws:iam::[0-9]{12}:role/.+ ]] || { echo "Set FRONTEND_AWS_ROLE_ARN" >&2; exit 1; }
+          [[ "$HOSTING_BUCKET" =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ ]] || { echo "Set FRONTEND_S3_BUCKET to the dedicated frontend bucket" >&2; exit 1; }
+          [[ "$DISTRIBUTION_ID" =~ ^[A-Z0-9]+$ ]] || { echo "Set FRONTEND_CLOUDFRONT_DISTRIBUTION_ID" >&2; exit 1; }
+          case "$FRONTEND_MODE" in
+            preview)
+              echo "VITE_WORKBENCH_PREVIEW=true" >> "$GITHUB_ENV"
+              ;;
+            api)
+              [[ "$VITE_API_BASE_URL" == https://* ]] || { echo "API mode requires an HTTPS backend URL" >&2; exit 1; }
+              [[ "$VITE_WORKSPACE_ID" =~ ^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$ ]] || { echo "API mode requires VITE_WORKSPACE_ID" >&2; exit 1; }
+              echo "VITE_WORKBENCH_PREVIEW=false" >> "$GITHUB_ENV"
+              ;;
+            *) echo "FRONTEND_MODE must be preview or api" >&2; exit 1 ;;
+          esac
+
+      - name: Check out source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Use npm 11
+        run: npm install --global npm@11 --no-audit --no-fund
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build deployment
+        run: npm run build
+
+      - name: Authenticate to AWS
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ env.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: frontend-${{ github.run_id }}
+          unset-current-credentials: true
+
+      - name: Check CloudFront origin
+        shell: bash
+        run: |
+          set -euo pipefail
+          aws cloudfront get-distribution-config --id "$DISTRIBUTION_ID" --output json > "$RUNNER_TEMP/frontend-distribution.json"
+          jq -e --arg bucket "$HOSTING_BUCKET" '
+            .DistributionConfig.Origins.Items | any(
+              (.DomainName | startswith($bucket + ".s3")) and
+              (.S3OriginConfig != null) and
+              ((.OriginAccessControlId // "") | length > 0)
+            )
+          ' "$RUNNER_TEMP/frontend-distribution.json" > /dev/null || { echo "CloudFront must use the hosting bucket as a private S3 origin with OAC" >&2; exit 1; }
+
+      - name: Upload frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          aws s3 sync dist/assets/ "s3://$HOSTING_BUCKET/assets/" --cache-control 'public,max-age=31536000,immutable' --only-show-errors
+          aws s3 sync dist/ "s3://$HOSTING_BUCKET/" --exclude 'assets/*' --exclude 'index.html' --cache-control 'public,max-age=300' --only-show-errors
+          aws s3 cp dist/index.html "s3://$HOSTING_BUCKET/index.html" --content-type 'text/html' --cache-control 'no-cache,max-age=0,must-revalidate' --only-show-errors
+
+      - name: Refresh CloudFront
+        shell: bash
+        run: |
+          set -euo pipefail
+          INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/*' --query 'Invalidation.Id' --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$INVALIDATION_ID"
+          echo "Frontend deployment completed for commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
