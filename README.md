@@ -65,26 +65,22 @@ Policy lists refresh while extraction/chunking is active, and the source drawer 
 
 ## S3 and CloudFront delivery
 
-The Frontend CI/CD workflow keeps the existing checks on pushes and PRs. Deployment runs only on `main` pushes or a manual run selecting `main`, after checks pass and the repository variable `FRONTEND_DEPLOY_ENABLED=true` is set. This switch is a repository variable because it is evaluated before the deployment environment is entered.
+The workflow runs the existing CI checks on pushes and PRs. After CI passes, a push to `main` deploys the frontend through Marketplace actions: AWS login, S3 uploads, then CloudFront invalidation. Manual runs can also deploy when `main` is selected. Feature branches and PRs never deploy.
 
-Create the `frontend-production` GitHub environment with a deployment branch rule allowing only `main`. Set these environment variables:
+Set repository variable `FRONTEND_DEPLOY_ENABLED=true` only after AWS hosting is ready. Create GitHub environment `frontend-production`, restrict it to `main`, and set:
 
-| Variable                              | Value                                                                      |
-| ------------------------------------- | -------------------------------------------------------------------------- |
-| `FRONTEND_AWS_ROLE_ARN`               | GitHub OIDC deployment role ARN                                            |
-| `FRONTEND_S3_BUCKET`                  | Dedicated frontend bucket, separate from policy documents                  |
-| `FRONTEND_CLOUDFRONT_DISTRIBUTION_ID` | Distribution serving that bucket                                           |
-| `AWS_REGION`                          | `us-east-1`                                                                |
-| `FRONTEND_MODE`                       | `preview` initially; `api` only after backend hosting/access is configured |
-| `VITE_API_BASE_URL`                   | Public HTTPS backend base URL, required for API mode                       |
-| `VITE_WORKSPACE_ID`                   | Existing backend workspace UUID, required for API mode                     |
+| Variable                              | Value                                                                 |
+| ------------------------------------- | --------------------------------------------------------------------- |
+| `FRONTEND_AWS_ROLE_ARN`               | AWS role trusted by GitHub OIDC for this repository/environment       |
+| `FRONTEND_S3_BUCKET`                  | Dedicated frontend bucket, separate from policy documents             |
+| `FRONTEND_CLOUDFRONT_DISTRIBUTION_ID` | CloudFront distribution ID                                            |
+| `AWS_REGION`                          | `us-east-1`                                                           |
+| `VITE_WORKBENCH_PREVIEW`              | `true` initially; explicitly `false` when the hosted backend is ready |
+| `VITE_API_BASE_URL`                   | Hosted HTTPS backend URL for live API mode                            |
+| `VITE_WORKSPACE_ID`                   | Existing backend workspace UUID for live API mode                     |
 
-Use a private S3 REST origin with CloudFront OAC, HTTPS redirection and default root object `index.html`. Configure SPA route rewriting to `/index.html` for application routes without rewriting missing asset requests. The workflow verifies the origin bucket/OAC, but does not create infrastructure or change distribution/bucket settings. No hosting resource IDs or deployment role have been configured yet.
+Use a private S3 REST origin with CloudFront OAC, default root object `index.html`, HTTPS and SPA route handling. The workflow does not create or configure AWS resources. Its role needs `s3:ListBucket` on the hosting bucket, `s3:PutObject` on its objects, and `cloudfront:CreateInvalidation` on the distribution. GitHub uses temporary OIDC credentials; no IAM access keys are stored in source or GitHub secrets.
 
-Configure GitHub's OIDC provider in AWS with audience `sts.amazonaws.com`. Scope the role trust to this repository and the exact `frontend-production` environment subject emitted by GitHub; account for any repository/owner ID suffixes in the repository's OIDC subject format. Do not allow all repositories or arbitrary branches. No IAM-user access keys are needed in GitHub.
+The pinned Marketplace actions are `aws-actions/configure-aws-credentials`, `keithweaver/aws-s3-github-action` and `chetan/invalidate-cloudfront-action`. Hashed assets upload first and remain cached; pages upload afterward with revalidation. Old assets are retained and no public ACL or deletion is requested. CloudFront invalidation is requested after both uploads; the action does not wait for global propagation.
 
-The role needs `s3:ListBucket` on the hosting bucket, `s3:PutObject` on that bucket's objects, and `cloudfront:GetDistributionConfig`, `cloudfront:CreateInvalidation`, `cloudfront:GetInvalidation` on the specific distribution ARN. Add scoped KMS permissions only if the hosting bucket uses a customer-managed key. It needs no policy-document, Textract, Bedrock or database permissions.
-
-Build settings are public browser configuration, never credentials. Deployment uploads hashed assets first with immutable caching and `index.html` last with revalidation. Older assets are retained for cached pages; no S3 deletion is performed. CloudFront invalidation completes before deployment is reported successful. Keep the preceding release available for rollback; this workflow does not implement automated rollback or old-asset retention cleanup.
-
-The current backend accepts no-login requests only from its local frontend. Publishing this static UI does not make that API publicly usable. The initial deployment therefore defaults to explicit preview mode. No deployment or AWS mutation has been run as part of this pipeline change.
+No custom deployment scripts, staging infrastructure, automatic rollback or provisioning are included. The current localhost-only backend cannot serve the public frontend; initial hosting uses explicit preview mode. No deployment has been run.
