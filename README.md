@@ -32,3 +32,7 @@ Typed services match the current upload contract: `type`, `attachments`, SHA-256
 The supplied Cohere-inspired design is adapted to a compact analyst application: white/stone surfaces, deep green/navy panels, near-black pill actions, restrained links and local font fallbacks. Proprietary fonts are not included. The user-supplied design guidance is kept locally and ignored.
 
 Only lint, types, build and formatting are checked for this change. No test cases, integration tests, live API/provider requests or browser walkthrough were executed.
+
+### Financial evidence verification UI
+
+The evidence tab includes statement processing/retry, source-version/page selection, original-file access and a structured verification form. Signed normalized artifacts are checksum-checked and matched to the selected document before use. Exact numeric source values are selected from text/table cells; source IDs and references are attached automatically. Analysts explicitly classify figures and confirm the monthly period and verification notes. Credits are not automatically treated as income. Missing inputs remain missing, and old assessments retain their pinned metric snapshots. This UI supports current PDF bank-statement extraction only; it does not enable the backend's disabled borrower-upload feature. Static checks only; no API/provider calls or test execution.

@@ -277,3 +277,11 @@ export interface PolicyTransition extends PolicySelection {
   effectiveFrom?: string;
   effectiveTo?: string | null;
 }
+
+export type MetricCalculationResult = MetricRun["result"] & {
+  id: string;
+  applicationId: string;
+  applicationRevision: number;
+  verification: string;
+  verifiedBy: string;
+};
