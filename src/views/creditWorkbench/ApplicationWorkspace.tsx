@@ -38,6 +38,7 @@ import { formatMoney } from "@src/shared/utils/format";
 import { openWorkbenchDownload } from "@src/shared/utils/workbench-download";
 import type { SourceReference } from "@src/types/credit-workbench.types";
 import type { StartAssessmentValues } from "@src/types/workbench-ui.types";
+import FinancialVerification from "./FinancialVerification";
 import AssessmentReview from "./AssessmentReview";
 
 const ApplicationWorkspace = () => {
@@ -287,52 +288,58 @@ const ApplicationWorkspace = () => {
     </div>
   );
   const evidence = (
-    <Card title="Borrower evidence">
-      <RequestState
-        loading={documents.isFetching}
-        error={documents.error ?? capabilities.error}
-        retry={() => {
-          void documents.refetch();
-          void capabilities.refetch();
-        }}
-      />
-      {(!capabilities.data?.borrowerFormats.length || workbenchPreview) && (
-        <Alert
-          type="info"
-          showIcon
-          message="Borrower uploads are not enabled by the current backend"
-          description="Existing evidence can be inspected below. A document's presence does not establish verified financial values."
+    <div className="cw-stack">
+      <Card title="Borrower evidence">
+        <RequestState
+          loading={documents.isFetching}
+          error={documents.error ?? capabilities.error}
+          retry={() => {
+            void documents.refetch();
+            void capabilities.refetch();
+          }}
         />
-      )}
-      <Table
-        className="cw-section"
-        rowKey="id"
-        pagination={false}
-        dataSource={documents.data?.attachments ?? []}
-        columns={[
-          { title: "Document", dataIndex: "title" },
-          { title: "Type", dataIndex: "documentType" },
-          {
-            title: "Status",
-            render: (_, row) => <Status value={row.status} />,
-          },
-          {
-            title: "",
-            render: (_, row) => (
-              <Button
-                type="link"
-                onClick={() => download.mutate({ id: row.id })}
-              >
-                Open original
-              </Button>
-            ),
-          },
-        ]}
+        {(!capabilities.data?.borrowerFormats.length || workbenchPreview) && (
+          <Alert
+            type="info"
+            showIcon
+            message="Borrower uploads are not enabled by the current backend"
+            description="Existing evidence can be inspected below. A document's presence does not establish verified financial values."
+          />
+        )}
+        <Table
+          className="cw-section"
+          rowKey="id"
+          pagination={false}
+          dataSource={documents.data?.attachments ?? []}
+          columns={[
+            { title: "Document", dataIndex: "title" },
+            { title: "Type", dataIndex: "documentType" },
+            {
+              title: "Status",
+              render: (_, row) => <Status value={row.status} />,
+            },
+            {
+              title: "",
+              render: (_, row) => (
+                <Button
+                  type="link"
+                  onClick={() => download.mutate({ id: row.id })}
+                >
+                  Open original
+                </Button>
+              ),
+            },
+          ]}
+        />
+        {download.isError && (
+          <Alert type="error" message={workbenchError(download.error)} />
+        )}
+      </Card>
+      <FinancialVerification
+        key={applicationId}
+        applicationId={applicationId}
       />
-      {download.isError && (
-        <Alert type="error" message={workbenchError(download.error)} />
-      )}
-    </Card>
+    </div>
   );
   return (
     <>

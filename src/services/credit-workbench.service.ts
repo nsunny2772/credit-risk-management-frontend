@@ -1,7 +1,15 @@
 import axios, { type AxiosRequestConfig } from "axios";
 
+import { statementSourceSchema } from "@src/models/statement-source.model";
+import type {
+  BorrowerExtraction,
+  StatementSourceInput,
+  StatementSource,
+} from "@src/types/financial-verification.types";
+
 import type {
   ExtractionPage,
+  MetricCalculationResult,
   MetricCalculationSelection,
   ReviewHistorySelection,
   ReportCreation,
@@ -185,8 +193,57 @@ const createWorkbenchService = () => {
     });
     return result.runs;
   };
+  const startBorrowerExtraction = async ({ id }: Selection) => {
+    const result = await request<{ accepted: boolean; runId: string }>({
+      method: "POST",
+      url: `${root()}/documents/${encodeURIComponent(id)}/borrower-extraction`,
+      data: {},
+    });
+    return result;
+  };
+  const borrowerExtractions = async ({ id }: Selection) => {
+    const result = await request<{ extractions: BorrowerExtraction[] }>({
+      url: `${root()}/documents/${encodeURIComponent(id)}/borrower-extraction`,
+    });
+    return result.extractions;
+  };
+  const statementSource = async ({
+    documentId,
+    sourceSha256,
+    artifact,
+  }: StatementSourceInput): Promise<StatementSource> => {
+    const address = new URL(artifact.url);
+    if (!["http:", "https:"].includes(address.protocol))
+      throw new Error("Invalid source download address");
+    const response = await axios.get<ArrayBuffer>(address.href, {
+      responseType: "arraybuffer",
+      timeout: 30000,
+    });
+    if (response.data.byteLength > 10000000)
+      throw new Error("The source exceeds the supported size");
+    const digest = await crypto.subtle.digest("SHA-256", response.data);
+    const hash = Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    if (hash !== artifact.sha256)
+      throw new Error(
+        "The source checksum does not match; reload the evidence",
+      );
+    const body: unknown = JSON.parse(new TextDecoder().decode(response.data));
+    if (!body || typeof body !== "object" || !("document" in body))
+      throw new Error("The statement source is unavailable");
+    const source = await statementSourceSchema.validate(body.document, {
+      strict: true,
+    });
+    if (
+      source.documentId !== documentId ||
+      source.sourceSha256 !== sourceSha256
+    )
+      throw new Error("The statement does not match the selected document");
+    return source;
+  };
   const calculate = async (input: MetricCalculationSelection) => {
-    const result = await request<MetricRun>({
+    const result = await request<MetricCalculationResult>({
       method: "POST",
       url: `${appPath(input)}/metrics`,
       data: input.calculation,
@@ -330,6 +387,9 @@ const createWorkbenchService = () => {
     extraction,
     embeddings,
     metrics,
+    startBorrowerExtraction,
+    borrowerExtractions,
+    statementSource,
     calculate,
     assessments,
     startAssessment,
