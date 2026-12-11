@@ -8,7 +8,6 @@ import {
   Empty,
   Form,
   Input,
-  Layout,
   Modal,
   Row,
   Select,
@@ -20,12 +19,10 @@ import {
 } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { authConfigured, getAuthClient } from "@src/services/auth.service";
 import { underwritingApi } from "@src/services/underwriting.service";
 import { formatMoney, formatDateTime } from "@src/shared/utils/format";
 import { ApplicationForm } from "./ApplicationForm";
 import { DocumentUploads } from "./DocumentUploads";
-import { SignIn } from "./SignIn";
 
 export const UnderwritingWorkspace = ({ subject }: { subject: string }) => {
   const client = useQueryClient();
@@ -328,86 +325,10 @@ export const UnderwritingWorkspace = ({ subject }: { subject: string }) => {
   );
 };
 
-export const Underwriting = () => {
-  const client = useQueryClient();
-  const session = useQuery({
-    queryKey: ["identity", "session"],
-    queryFn: async () => {
-      const result = await getAuthClient().getSession();
-      if (result.error) throw new Error("Session could not be checked");
-      return result.data;
-    },
-    enabled: authConfigured,
-    retry: false,
-  });
-  const signOut = useMutation({
-    mutationFn: async () => {
-      const result = await getAuthClient().signOut();
-      if (result.error) throw new Error("Sign-out failed");
-    },
-    onSuccess: async () => {
-      await client.cancelQueries({ queryKey: ["underwriting"] });
-      client.removeQueries({ queryKey: ["underwriting"] });
-      client.setQueryData(["identity", "session"], null);
-    },
-  });
-  return (
-    <Layout style={{ minHeight: "100vh" }}>
-      <Layout.Header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <Typography.Title level={4} style={{ color: "white", margin: 0 }}>
-          Credit Risk Workbench
-        </Typography.Title>
-        {session.data?.user && (
-          <Button loading={signOut.isPending} onClick={() => signOut.mutate()}>
-            Sign out
-          </Button>
-        )}
-      </Layout.Header>
-      <Layout.Content
-        style={{ maxWidth: 1280, width: "100%", margin: "0 auto", padding: 24 }}
-      >
-        {!authConfigured ? (
-          <Alert
-            type="info"
-            message="Organization sign-in is not configured"
-            description="Configure the Neon Auth service before using the underwriting workspace."
-          />
-        ) : session.isPending ? (
-          <Spin />
-        ) : session.isError ? (
-          <Alert
-            type="error"
-            message="Your session could not be checked"
-            action={
-              <Button onClick={() => void session.refetch()}>Retry</Button>
-            }
-          />
-        ) : !session.data?.user ? (
-          <SignIn
-            onSignedIn={() => {
-              client.removeQueries({ queryKey: ["underwriting"] });
-              void session.refetch();
-            }}
-          />
-        ) : (
-          <UnderwritingWorkspace
-            key={session.data.user.id}
-            subject={session.data.user.id}
-          />
-        )}
-        {signOut.isError && (
-          <Alert
-            type="error"
-            message="Sign-out failed. Retry to end your session."
-          />
-        )}
-      </Layout.Content>
-    </Layout>
-  );
-};
+export const Underwriting = () => (
+  <Alert
+    type="info"
+    message="Legacy organization sign-in is unavailable"
+    description="Use the current credit workbench."
+  />
+);

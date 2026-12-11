@@ -2,9 +2,9 @@
 
 React, TypeScript, Ant Design and Vite interface for multi-tenant pre-loan applications. The authoritative scope is [the revised brief](docs/product-brief.md).
 
-The new default workspace includes account sign-up/sign-in via Neon Auth, organization onboarding/selection, role-aware application creation, application listing and loan details. Organization data queries are scoped by identity and organization and cleared after sign-out. Application amounts use integer-paise conversion and creation retries use idempotency keys. The four intended investigation roles are displayed with an explicit awaiting-setup state; no running agents, score or eligibility recommendation is invented.
+The current desktop workbench provides policy uploads, application review, financial-source verification, policy and rule management, investigations, reports and operations views. It has no login integration. The retired organization-login client has been removed; its legacy API client remains blocked rather than sending unauthenticated protected requests.
 
-Configure ignored `.env` with `VITE_APPLICATION_MODE=underwriting`, `VITE_API_BASE_URL=http://127.0.0.1:3001`, and the actual `VITE_NEON_AUTH_URL` once identity is provisioned. The backend uses local PostgreSQL. No database credentials or model API keys belong in Vite variables. Missing identity configuration displays an explicit setup state rather than exposing the legacy demo. Sign-in requires a real configured Auth service; this feature does not provision it.
+Configure ignored `.env` with `VITE_API_BASE_URL=http://127.0.0.1:3001` and the workspace settings described below. The backend uses local PostgreSQL. No database credentials, AWS credentials or model API keys belong in Vite variables. Backend access checks remain independent of this UI cleanup.
 
 ```sh
 npm ci

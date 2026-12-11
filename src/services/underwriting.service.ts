@@ -1,7 +1,5 @@
 import axios from "axios";
 
-import { getAuthClient } from "@src/services/auth.service";
-
 export interface Organization {
   id: string;
   name: string;
@@ -35,12 +33,8 @@ export const underwritingHttp = axios.create({
   baseURL: `${import.meta.env.VITE_API_BASE_URL || ""}/api/underwriting`,
   timeout: 15000,
 });
-underwritingHttp.interceptors.request.use(async (config) => {
-  const { data, error } = await getAuthClient().getSession();
-  if (error || !data?.session?.token)
-    throw new Error("Sign in again to access your organization");
-  config.headers.Authorization = `Bearer ${data.session.token}`;
-  return config;
+underwritingHttp.interceptors.request.use(() => {
+  throw new Error("Legacy organization sign-in is unavailable");
 });
 export const underwritingApi = {
   organizations: async () =>
