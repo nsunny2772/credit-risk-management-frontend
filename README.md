@@ -52,3 +52,9 @@ Review audit selects an application and preserved assessment, paginates review e
 Operations shows database/queue dependency status and a bounded sample of failed/active/waiting/delayed jobs. Unknown status stays unknown. Counts are clearly labelled as samples, and payloads/credentials are not displayed. Retry navigation points back to domain screens rather than mutating the queue directly. No live calls or operational acceptance were executed.
 
 Integration settings belong in backend/.env: Cohere API key plus explicit embedding model/profile/dimensions, AWS region and private bucket with an AWS profile/IAM role (or runtime IAM credentials), explicit Bedrock model IDs, and enabled provider flags. PostgreSQL and Redis connection URLs must be configured. Do not place provider keys, AWS secrets or bearer tokens in VITE_ variables. Existing backend authentication, automatic indexing, policy-state reads and disabled borrower uploads remain backend integration gaps, not completed frontend changes.
+
+## Local API workspace
+
+With backend `LOCAL_WORKSPACE_ENABLED=true`, leave `VITE_WORKSPACE_ID` empty. The service resolves the server-managed workspace from `/api/underwriting/workspace` and shares it across all API paths. Failed resolution is retried on the next request; it never falls back to sample records. Set `VITE_WORKBENCH_PREVIEW=true` explicitly for the read-only UI preview. The normal default now uses real APIs.
+
+The desktop UI makes no login/token requests. Existing JWT requirements outside backend local mode remain; missing access returns an error. API and provider integration have not been exercised; only static checks run.
