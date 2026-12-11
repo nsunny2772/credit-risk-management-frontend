@@ -1,0 +1,358 @@
+import axios, { type AxiosRequestConfig } from "axios";
+
+import type {
+  ExtractionPage,
+  MetricCalculationSelection,
+  ReviewHistorySelection,
+  ReportCreation,
+  RuleSetCreation,
+  PolicyTransition,
+  ApplicationRecord,
+  ApplicationCreate,
+  ApplicationSelection,
+  Selection,
+  CursorInput,
+  DocumentRecord,
+  DocumentListInput,
+  PolicyUpload,
+  AssessmentRecord,
+  AssessmentSelection,
+  AssessmentStart,
+  AssessmentRetry,
+  MetricRun,
+  ReviewBundle,
+  ReviewActionInput,
+  ReviewEvent,
+  ReportRecord,
+  ReportSelection,
+  RequestIdentity,
+  Download,
+  PolicyQuery,
+  PolicyAnswer,
+  PolicyPassage,
+  PolicySelection,
+  RuleSet,
+} from "@src/types/credit-workbench.types";
+
+const workspaceId = (import.meta.env.VITE_WORKSPACE_ID ?? "").trim();
+export const workbenchPreview = !workspaceId;
+const http = axios.create({
+  baseURL: `${import.meta.env.VITE_API_BASE_URL || ""}/api/underwriting`,
+  timeout: 20000,
+});
+const root = () => {
+  if (!/^[a-f0-9-]{36}$/i.test(workspaceId))
+    throw new Error(
+      "Configure the existing backend workspace before saving changes",
+    );
+  return `/organizations/${encodeURIComponent(workspaceId)}`;
+};
+const request = async <T>(options: AxiosRequestConfig) => {
+  const response = await http.request<T>(options);
+  return response.data;
+};
+const appPath = ({ applicationId }: ApplicationSelection) =>
+  `${root()}/applications/${encodeURIComponent(applicationId)}`;
+const assessmentPath = (input: AssessmentSelection) =>
+  `${appPath(input)}/assessments/${encodeURIComponent(input.assessmentId)}`;
+const keyHeaders = ({ requestKey }: RequestIdentity) => ({
+  "Idempotency-Key": requestKey,
+});
+const createWorkbenchService = () => {
+  const applications = async ({ after }: CursorInput = {}) => {
+    const result = await request<{
+      applications: ApplicationRecord[];
+      nextCursor: string | null;
+    }>({ url: `${root()}/applications`, params: { after } });
+    return result;
+  };
+  const createApplication = async ({
+    input,
+    requestKey,
+  }: ApplicationCreate) => {
+    const result = await request<ApplicationRecord>({
+      method: "POST",
+      url: `${root()}/applications`,
+      data: input,
+      headers: keyHeaders({ requestKey }),
+    });
+    return result;
+  };
+  const application = async ({ applicationId }: ApplicationSelection) => {
+    const result = await request<{ application: ApplicationRecord }>({
+      url: appPath({ applicationId }),
+    });
+    return result.application;
+  };
+  const documents = async (input: DocumentListInput) => {
+    const result = await request<{
+      attachments: DocumentRecord[];
+      nextCursor: string | null;
+    }>({ url: `${root()}/documents`, params: input });
+    return result;
+  };
+  const capabilities = async () => {
+    const result = await request<{
+      storage: string;
+      maxBytes: number;
+      borrowerFormats: string[];
+    }>({ url: `${root()}/documents/capabilities` });
+    return result;
+  };
+  const uploadPolicy = async ({
+    file,
+    title,
+    policyKey,
+    policyVersion,
+    productCode,
+    requestKey,
+    onProgress,
+  }: PolicyUpload) => {
+    if (
+      !file.size ||
+      file.size > 20 * 1024 * 1024 ||
+      !file.name.toLowerCase().endsWith(".pdf")
+    )
+      throw new Error("Choose a nonempty PDF up to 20 MB");
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      await file.arrayBuffer(),
+    );
+    const sha256 = Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    const document = await request<
+      DocumentRecord & {
+        upload: { url: string; headers: Record<string, string> } | null;
+      }
+    >({
+      method: "POST",
+      url: `${root()}/documents`,
+      headers: keyHeaders({ requestKey }),
+      data: {
+        type: "policy",
+        documentType: "policy",
+        title,
+        policyKey,
+        policyVersion,
+        productCode,
+        fileName: file.name,
+        mediaType: "application/pdf",
+        byteSize: file.size,
+        sha256,
+      },
+    });
+    let completed = document;
+    if (document.upload) {
+      await axios.put(document.upload.url, file, {
+        headers: document.upload.headers,
+        timeout: 120000,
+        onUploadProgress: (event) => {
+          if (event.total)
+            onProgress?.(Math.round((event.loaded / event.total) * 95));
+        },
+      });
+      completed = await request<typeof document>({
+        method: "POST",
+        url: `${root()}/documents/${document.id}/complete`,
+      });
+    }
+    onProgress?.(100);
+    return completed;
+  };
+  const documentDownload = async ({ id }: Selection) => {
+    const result = await request<Download>({
+      url: `${root()}/documents/${encodeURIComponent(id)}/download`,
+    });
+    return result;
+  };
+  const extraction = async ({ id }: Selection) => {
+    const result = await request<ExtractionPage>({
+      url: `${root()}/documents/${encodeURIComponent(id)}/extraction`,
+      params: { page: 1 },
+    });
+    return result;
+  };
+  const embeddings = async ({ id }: Selection) => {
+    const result = await request<{
+      runs: { id: string; status: string; errorCode: string | null }[];
+    }>({ url: `${root()}/documents/${encodeURIComponent(id)}/embeddings` });
+    return result;
+  };
+  const metrics = async (input: ApplicationSelection) => {
+    const result = await request<{ runs: MetricRun[] }>({
+      url: `${appPath(input)}/metrics`,
+    });
+    return result.runs;
+  };
+  const calculate = async (input: MetricCalculationSelection) => {
+    const result = await request<MetricRun>({
+      method: "POST",
+      url: `${appPath(input)}/metrics`,
+      data: input.calculation,
+    });
+    return result;
+  };
+  const assessments = async (input: ApplicationSelection) => {
+    const result = await request<{ assessments: AssessmentRecord[] }>({
+      url: `${appPath(input)}/assessments`,
+    });
+    return result.assessments;
+  };
+  const startAssessment = async (input: AssessmentStart) => {
+    const result = await request<{ assessmentId: string }>({
+      method: "POST",
+      url: `${appPath(input)}/assessments`,
+      data: {
+        policyVersionId: input.policyVersionId,
+        assessmentDate: input.assessmentDate,
+      },
+      headers: keyHeaders(input),
+    });
+    return result;
+  };
+  const retryAgent = async (input: AssessmentRetry) => {
+    const result = await request<{ assessmentId: string }>({
+      method: "POST",
+      url: `${assessmentPath(input)}/retry`,
+      data: { agent: input.agent },
+      headers: keyHeaders(input),
+    });
+    return result;
+  };
+  const review = async (input: AssessmentSelection) => {
+    const result = await request<ReviewBundle>({
+      url: `${assessmentPath(input)}/review`,
+    });
+    return result;
+  };
+  const reviewEvents = async (input: ReviewHistorySelection) => {
+    const result = await request<{
+      events: ReviewEvent[];
+      nextCursor: number | null;
+    }>({
+      url: `${assessmentPath(input)}/review/events`,
+      params: { beforeRevision: input.beforeRevision },
+    });
+    return result;
+  };
+  const reviewAction = async (input: ReviewActionInput) => {
+    const result = await request<ReviewEvent>({
+      method: "POST",
+      url: `${assessmentPath(input)}/review/actions`,
+      headers: keyHeaders(input),
+      data: {
+        action: input.action,
+        reason: input.reason,
+        expectedRevision: input.expectedRevision,
+        acknowledgeLimitations: input.acknowledgeLimitations,
+      },
+    });
+    return result;
+  };
+  const reports = async (input: AssessmentSelection) => {
+    const result = await request<{ reports: ReportRecord[] }>({
+      url: `${assessmentPath(input)}/reports`,
+    });
+    return result.reports;
+  };
+  const createReport = async (input: ReportCreation) => {
+    const result = await request<ReportRecord>({
+      method: "POST",
+      url: `${assessmentPath(input)}/reports`,
+      data: {},
+      headers: keyHeaders(input),
+    });
+    return result;
+  };
+  const reportDownload = async (input: ReportSelection) => {
+    const result = await request<Download>({
+      url: `${assessmentPath(input)}/reports/${encodeURIComponent(input.reportId)}/download`,
+    });
+    return result;
+  };
+  const retrieve = async (input: PolicyQuery) => {
+    const result = await request<{ passages: PolicyPassage[] }>({
+      method: "POST",
+      url: `${root()}/policies/retrieve`,
+      data: { ...input, topK: 5 },
+    });
+    return result;
+  };
+  const answer = async (input: PolicyQuery) => {
+    const result = await request<PolicyAnswer>({
+      method: "POST",
+      url: `${root()}/policies/answer`,
+      data: input,
+    });
+    return result;
+  };
+  const ruleSets = async ({ policyVersionId }: PolicySelection) => {
+    const result = await request<{ ruleSets: RuleSet[] }>({
+      url: `${root()}/policy-versions/${encodeURIComponent(policyVersionId)}/rule-sets`,
+    });
+    return result.ruleSets;
+  };
+  const createRuleSet = async (input: RuleSetCreation) => {
+    const result = await request<RuleSet>({
+      method: "POST",
+      url: `${root()}/policy-versions/${encodeURIComponent(input.policyVersionId)}/rule-sets`,
+      headers: keyHeaders(input),
+      data: input.definition,
+    });
+    return result;
+  };
+  const transitionPolicy = async (input: PolicyTransition) => {
+    const { policyVersionId, ...data } = input;
+    const result = await request({
+      method: "POST",
+      url: `${root()}/policy-versions/${encodeURIComponent(policyVersionId)}/transition`,
+      data,
+    });
+    return result;
+  };
+  const evaluateRules = async (input: AssessmentSelection) => {
+    const result = await request({
+      method: "POST",
+      url: `${assessmentPath(input)}/rule-evaluations`,
+      data: {},
+    });
+    return result;
+  };
+  return {
+    applications,
+    createApplication,
+    application,
+    documents,
+    capabilities,
+    uploadPolicy,
+    documentDownload,
+    extraction,
+    embeddings,
+    metrics,
+    calculate,
+    assessments,
+    startAssessment,
+    retryAgent,
+    review,
+    reviewEvents,
+    reviewAction,
+    reports,
+    createReport,
+    reportDownload,
+    retrieve,
+    answer,
+    ruleSets,
+    createRuleSet,
+    transitionPolicy,
+    evaluateRules,
+  };
+};
+export const workbenchError = (error: unknown) =>
+  axios.isAxiosError(error)
+    ? (error.response?.data?.error?.message ??
+      "The backend could not be reached")
+    : error instanceof Error
+      ? error.message
+      : "The action could not be completed";
+export default createWorkbenchService();
