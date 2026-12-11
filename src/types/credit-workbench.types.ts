@@ -134,6 +134,10 @@ export interface ReviewEvent {
   actorSubject: string;
   createdAt: string;
   acknowledgedLimitations: boolean;
+  warnings?: string[];
+  metricRunId?: string | null;
+  ruleEvaluationId?: string | null;
+  applicationRevision?: number;
 }
 export interface RuleOutcome {
   ruleId: string;

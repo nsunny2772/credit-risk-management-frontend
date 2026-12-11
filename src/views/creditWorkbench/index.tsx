@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Alert, ConfigProvider, Layout, Menu, Tag } from "antd";
-import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Route, Routes, useLocation, useParams } from "react-router-dom";
 
 import { workbenchPreview } from "@src/services/credit-workbench.service";
 import "./workbench.scss";
@@ -11,11 +11,20 @@ const ApplicationsPage = lazy(() => import("./ApplicationsPage"));
 const ApplicationWorkspace = lazy(() => import("./ApplicationWorkspace"));
 const ReviewPage = lazy(() => import("./ReviewPage"));
 
+const AuditPage = lazy(() => import("./AuditPage"));
+const OperationsPage = lazy(() => import("./OperationsPage"));
+const ApplicationWorkspaceRoute = () => {
+  const { applicationId } = useParams();
+  return <ApplicationWorkspace key={applicationId} />;
+};
+
 const navigation = [
   { key: "/", label: "Overview", symbol: "◈" },
   { key: "/policies", label: "Policies", symbol: "▤" },
   { key: "/applications", label: "Applications", symbol: "▦" },
   { key: "/review", label: "Review & reports", symbol: "✓" },
+  { key: "/audit", label: "Review audit", symbol: "≡" },
+  { key: "/operations", label: "Operations", symbol: "◇" },
 ];
 const CreditWorkbench = () => {
   const location = useLocation();
@@ -104,9 +113,11 @@ const CreditWorkbench = () => {
                 <Route path="/applications" element={<ApplicationsPage />} />
                 <Route
                   path="/applications/:applicationId"
-                  element={<ApplicationWorkspace />}
+                  element={<ApplicationWorkspaceRoute />}
                 />
                 <Route path="/review" element={<ReviewPage />} />
+                <Route path="/audit" element={<AuditPage />} />
+                <Route path="/operations" element={<OperationsPage />} />
                 <Route
                   path="*"
                   element={
