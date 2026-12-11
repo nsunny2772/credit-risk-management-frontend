@@ -40,3 +40,7 @@ The evidence tab includes statement processing/retry, source-version/page select
 ### Policy version governance UI
 
 Policies includes a source-review panel with effective dates, approval/retirement reasons and explicit confirmation. It opens the original document and submits only the selected action's fields. The current backend list exposes document processing, not saved policy approval state; the panel therefore reports an outcome only from an actual successful mutation response and does not infer approval from an uploaded PDF. Automatic indexing and backend access setup remain separate blockers; no chunk-approval UI or backend bypass was added. Static validation only, without tests or integration execution.
+
+### Rule-set management UI
+
+The policy page now supports structured candidate definitions, policy-source search and quote selection, exact ratio/paise thresholds, integer points, required criteria, review and activation. Analysts do not enter raw chunk IDs or JSON. Source quotes must match returned passages; total possible points are validated before submission. No candidate executes merely because it was created. The backend retains final authority over independent review, policy approval and activation. No retrieval-quality claim or live execution is made.

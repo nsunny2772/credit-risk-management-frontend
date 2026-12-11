@@ -50,3 +50,26 @@ export interface PolicyApprovalValues {
   reason: string;
   confirm: boolean;
 }
+
+export interface RuleDraftRow {
+  id: string;
+  metric: "dti" | "dscr" | "net_cash_flow";
+  operator: string;
+  threshold: string;
+  points: number;
+  mandatory: boolean;
+  sourceId: string;
+  quote: string;
+}
+export interface RuleDraftValues {
+  version: string;
+  rules: RuleDraftRow[];
+}
+export interface RuleSearchValues {
+  query: string;
+  assessmentDate: string;
+}
+export interface RuleTransitionValues {
+  reason: string;
+  confirm: boolean;
+}
