@@ -15,6 +15,7 @@ import type {
   ReportCreation,
   RuleSetCreation,
   PolicyTransition,
+  RuleSetTransition,
   PolicyVersionRecord,
   ApplicationRecord,
   ApplicationCreate,
@@ -369,6 +370,14 @@ const createWorkbenchService = () => {
     });
     return result;
   };
+  const transitionRuleSet = async (input: RuleSetTransition) => {
+    const result = await request<RuleSet>({
+      method: "POST",
+      url: `${root()}/policy-versions/${encodeURIComponent(input.policyVersionId)}/rule-sets/${encodeURIComponent(input.ruleSetId)}/transition`,
+      data: { action: input.action, reason: input.reason },
+    });
+    return result;
+  };
   const evaluateRules = async (input: AssessmentSelection) => {
     const result = await request({
       method: "POST",
@@ -406,6 +415,7 @@ const createWorkbenchService = () => {
     ruleSets,
     createRuleSet,
     transitionPolicy,
+    transitionRuleSet,
     evaluateRules,
   };
 };

@@ -295,3 +295,9 @@ export interface PolicyVersionRecord {
   approvedBy: string | null;
   approvedAt: string | null;
 }
+
+export interface RuleSetTransition extends PolicySelection {
+  ruleSetId: string;
+  action: "review" | "activate";
+  reason: string;
+}
