@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 
-import { Underwriting } from "@src/views/Underwriting";
+import CreditWorkbench from "@src/views/creditWorkbench";
 import { Audit } from "@src/views/Audit";
 import { ReviewQueue } from "@src/views/ReviewQueue";
 import { Borrower } from "@src/views/Borrower";
@@ -12,7 +12,7 @@ import { Workbench } from "@src/shared/components/Workbench";
 export const AppRoutes = () => (
   <Routes>
     {import.meta.env.VITE_APPLICATION_MODE !== "legacy_demo" && (
-      <Route path="/*" element={<Underwriting />} />
+      <Route path="/*" element={<CreditWorkbench />} />
     )}
     {import.meta.env.VITE_APPLICATION_MODE === "legacy_demo" && (
       <>

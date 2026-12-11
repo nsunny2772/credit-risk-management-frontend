@@ -1,0 +1,41 @@
+import type { ReactNode } from "react";
+
+export interface PageHeadingProps {
+  eyebrow?: string;
+  title: string;
+  description: string;
+  action?: ReactNode;
+}
+export interface RequestStateProps {
+  loading: boolean;
+  error: unknown;
+  retry: () => void;
+}
+export interface PolicyUploadValues {
+  title: string;
+  policyKey: string;
+  policyVersion: string;
+  productCode: string;
+}
+export interface StartAssessmentValues {
+  policyVersionId: string;
+  assessmentDate: string;
+}
+export interface ReviewFormValues {
+  action: string;
+  reason: string;
+  acknowledgeLimitations: boolean;
+}
+
+export interface ApplicationFormValues {
+  borrowerName: string;
+  borrowerType: string;
+  productCode: string;
+  amount: string;
+  termMonths: number;
+  purpose: string;
+}
+
+export interface StatusProps {
+  value: string;
+}

@@ -20,3 +20,15 @@ This feature delivers the new application workspace and identity client. Policy 
 ## Original uploads
 
 The organization workspace includes policy uploads and per-application borrower documents, with role-aware controls, upload progress, retry-safe reservations and temporary downloads. Missing backend storage configuration disables upload controls. Stored originals are labeled unprocessed and unverified; uploading does not approve policies, run OCR or index documents. Cloud credentials belong only in backend configuration. Live S3 verification is pending user configuration.
+
+## Current credit workbench UI
+
+The default UI now provides a sign-in-free workbench with overview, policy uploads/source inspection and sourced Q&A, application creation/listing, preserved assessment selection, four independent agent cards and targeted retry, borrower-evidence viewing, metric snapshots, rule results, human review history/actions and report creation/download. The legacy monitoring UI remains behind its existing application-mode setting.
+
+Without `VITE_WORKSPACE_ID`, the new workspace is a clearly labelled, read-only preview with sample records. It never fabricates completed investigations, scores or saved decisions. To select the existing backend workspace, configure that ID and `VITE_API_BASE_URL` (or the Vite proxy). There is no sign-in, organisation creation or tenant-selection screen in the new UI. The backend still requires its existing access controls: the unauthenticated client will surface actual access errors, not bypass them or pretend saves succeeded. Backend auth removal is outside this frontend change.
+
+Typed services match the current upload contract: `type`, `attachments`, SHA-256 metadata, presigned S3 PUT and explicit completion. New API calls use object arguments and keep idempotency keys for retriable submissions. No credentials are sent to S3. Borrower uploads are unavailable in the current backend; the evidence screen states this explicitly. No manual chunk acceptance UI is included. Automatic quality-gated indexing still requires a separate backend change. Reports are printable HTML, not PDF.
+
+The supplied Cohere-inspired design is adapted to a compact analyst application: white/stone surfaces, deep green/navy panels, near-black pill actions, restrained links and local font fallbacks. Proprietary fonts are not included. The user-supplied design guidance is kept locally and ignored.
+
+Only lint, types, build and formatting are checked for this change. No test cases, integration tests, live API/provider requests or browser walkthrough were executed.
