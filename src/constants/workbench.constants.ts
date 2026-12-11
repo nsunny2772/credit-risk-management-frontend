@@ -57,3 +57,16 @@ export const PREVIEW_POLICIES: DocumentRecord[] = [
     createdAt: "2026-12-10T06:30:00Z",
   },
 ];
+
+export const POLICY_PROCESSING_ACTIVE = [
+  "UPLOADED",
+  "QUEUED",
+  "PROCESSING",
+  "TEXTRACT_PROCESSING",
+  "NORMALIZING",
+  "VALIDATING",
+  "PARSED",
+  "CHUNKING",
+];
+export const POLICY_REFRESH_INTERVAL_MS = 5000;
+export const POLICY_REFRESH_LIMIT = 24;

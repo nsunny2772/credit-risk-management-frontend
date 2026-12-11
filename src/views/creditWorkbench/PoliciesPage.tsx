@@ -10,6 +10,7 @@ import {
   Input,
   Modal,
   Progress,
+  Pagination,
   Select,
   Space,
   Table,
@@ -20,7 +21,12 @@ import api, {
   workbenchError,
   workbenchPreview,
 } from "@src/services/credit-workbench.service";
-import { PREVIEW_POLICIES } from "@src/constants/workbench.constants";
+import {
+  PREVIEW_POLICIES,
+  POLICY_PROCESSING_ACTIVE,
+  POLICY_REFRESH_INTERVAL_MS,
+  POLICY_REFRESH_LIMIT,
+} from "@src/constants/workbench.constants";
 import {
   PageHeading,
   RequestState,
@@ -44,20 +50,46 @@ const PoliciesPage = () => {
   const [showUpload, setShowUpload] = useState(false);
   const [file, setFile] = useState<File>();
   const [progress, setProgress] = useState(0);
+  const [page, setPage] = useState(1);
   const [source, setSource] = useState<DocumentRecord>();
   const [policyForm] = Form.useForm<PolicyUploadValues>();
   const documents = useQuery({
     queryKey: ["cw", "policies", after],
     queryFn: () => api.documents({ type: "policy", after }),
     enabled: !workbenchPreview,
+    refetchInterval: (query) =>
+      !query.state.error &&
+      query.state.dataUpdateCount < POLICY_REFRESH_LIMIT &&
+      query.state.data?.attachments.some((row) =>
+        POLICY_PROCESSING_ACTIVE.includes(row.processingStatus),
+      )
+        ? POLICY_REFRESH_INTERVAL_MS
+        : false,
   });
   const extraction = useQuery({
-    queryKey: ["cw", "extraction", source?.id],
+    queryKey: ["cw", "extraction", source?.id, page],
     queryFn: () => {
       if (!source) throw new Error("Select a document");
-      return api.extraction({ id: source.id });
+      return api.extraction({ id: source.id, page });
     },
     enabled: !workbenchPreview && Boolean(source),
+  });
+  const embeddings = useQuery({
+    queryKey: ["cw", "policy-embeddings", source?.id],
+    queryFn: () => {
+      if (!source) throw new Error("Select a document");
+      return api.embeddings({ id: source.id });
+    },
+    enabled: !workbenchPreview && Boolean(source),
+    refetchInterval: (query) =>
+      !query.state.error &&
+      query.state.dataUpdateCount < POLICY_REFRESH_LIMIT &&
+      (!query.state.data?.runs.length ||
+        query.state.data.runs.some((run) =>
+          ["PENDING", "EMBEDDING"].includes(run.status),
+        ))
+        ? POLICY_REFRESH_INTERVAL_MS
+        : false,
   });
   const upload = useMutation({
     mutationFn: (input: PolicyUpload) => api.uploadPolicy(input),
@@ -103,7 +135,13 @@ const PoliciesPage = () => {
             {
               title: "Document",
               render: (_, row) => (
-                <Button type="link" onClick={() => setSource(row)}>
+                <Button
+                  type="link"
+                  onClick={() => {
+                    setPage(1);
+                    setSource(row);
+                  }}
+                >
                   {row.title}
                 </Button>
               ),
@@ -361,7 +399,23 @@ const PoliciesPage = () => {
         onClose={() => setSource(undefined)}
       >
         <Space>
-          <Status value={source?.processingStatus ?? "not_started"} />
+          <Status
+            value={
+              documents.data?.attachments.find((row) => row.id === source?.id)
+                ?.processingStatus ??
+              source?.processingStatus ??
+              "not_started"
+            }
+          />
+          <Button
+            onClick={() => {
+              void documents.refetch();
+              void extraction.refetch();
+              void embeddings.refetch();
+            }}
+          >
+            Refresh processing
+          </Button>
           <Button
             disabled={workbenchPreview || !source}
             loading={download.isPending}
@@ -370,6 +424,26 @@ const PoliciesPage = () => {
             Open original PDF
           </Button>
         </Space>
+        {!workbenchPreview && (
+          <div className="cw-section">
+            <Typography.Text strong>Search indexing</Typography.Text>
+            {embeddings.data?.runs.length ? (
+              embeddings.data.runs.map((run) => (
+                <p key={run.id}>
+                  <Status value={run.status} />
+                  {run.errorCode && <span> {run.errorCode}</span>}
+                </p>
+              ))
+            ) : (
+              <p>Indexing has not started.</p>
+            )}
+            <RequestState
+              loading={embeddings.isFetching}
+              error={embeddings.error}
+              retry={() => void embeddings.refetch()}
+            />
+          </div>
+        )}
         {download.isError && (
           <Alert type="error" message={workbenchError(download.error)} />
         )}
@@ -394,9 +468,20 @@ const PoliciesPage = () => {
             </section>
           ))
         )}
+        {extraction.data && extraction.data.totalPages > 1 && (
+          <Pagination
+            current={page}
+            pageSize={1}
+            total={extraction.data.totalPages}
+            showSizeChanger={false}
+            onChange={setPage}
+          />
+        )}
         <p className="cw-muted">
           Review the original source when text or table extraction needs
-          clarification. No manual chunk acceptance is shown in this UI.
+          clarification. Local indexing starts after structural validation;
+          indexing does not approve the policy. Processing refreshes for up to
+          two minutes, then use Refresh processing.
         </p>
       </Drawer>
     </>

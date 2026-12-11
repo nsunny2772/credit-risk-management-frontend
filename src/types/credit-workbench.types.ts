@@ -305,3 +305,7 @@ export interface RuleSetTransition extends PolicySelection {
   action: "review" | "activate";
   reason: string;
 }
+
+export interface PolicyExtractionSelection extends Selection {
+  page?: number;
+}

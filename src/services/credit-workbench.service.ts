@@ -14,6 +14,7 @@ import type {
 
 import type {
   ExtractionPage,
+  PolicyExtractionSelection,
   MetricCalculationResult,
   MetricCalculationSelection,
   ReviewHistorySelection,
@@ -205,10 +206,10 @@ const createWorkbenchService = () => {
     });
     return result;
   };
-  const extraction = async ({ id }: Selection) => {
+  const extraction = async ({ id, page = 1 }: PolicyExtractionSelection) => {
     const result = await request<ExtractionPage>({
       url: `${await root()}/documents/${encodeURIComponent(id)}/extraction`,
-      params: { page: 1 },
+      params: { page },
     });
     return result;
   };
