@@ -62,3 +62,25 @@ The desktop UI makes no login/token requests. Existing JWT requirements outside 
 ## Policy processing progress
 
 Policy lists refresh while extraction/chunking is active, and the source drawer shows embedding-run status with a manual refresh action. Automatic refresh is bounded to 24 successful updates at five-second intervals and stops on errors. Source extraction now supports page navigation. Indexing is technical processing, not policy approval. No upload, worker or provider calls were exercised.
+
+## S3 and CloudFront delivery
+
+The workflow runs the existing CI checks on pushes and PRs. After CI passes, a push to `main` deploys the frontend through Marketplace actions: AWS login, S3 uploads, then CloudFront invalidation. Manual runs can also deploy when `main` is selected. Feature branches and PRs never deploy.
+
+Set repository variable `FRONTEND_DEPLOY_ENABLED=true` only after AWS hosting is ready. Create GitHub environment `frontend-production`, restrict it to `main`, and set:
+
+| Variable                              | Value                                                                 |
+| ------------------------------------- | --------------------------------------------------------------------- |
+| `FRONTEND_AWS_ROLE_ARN`               | AWS role trusted by GitHub OIDC for this repository/environment       |
+| `FRONTEND_S3_BUCKET`                  | Dedicated frontend bucket, separate from policy documents             |
+| `FRONTEND_CLOUDFRONT_DISTRIBUTION_ID` | CloudFront distribution ID                                            |
+| `AWS_REGION`                          | `us-east-1`                                                           |
+| `VITE_WORKBENCH_PREVIEW`              | `true` initially; explicitly `false` when the hosted backend is ready |
+| `VITE_API_BASE_URL`                   | Hosted HTTPS backend URL for live API mode                            |
+| `VITE_WORKSPACE_ID`                   | Existing backend workspace UUID for live API mode                     |
+
+Use a private S3 REST origin with CloudFront OAC, default root object `index.html`, HTTPS and SPA route handling. The workflow does not create or configure AWS resources. Its role needs `s3:ListBucket` on the hosting bucket, `s3:PutObject` on its objects, and `cloudfront:CreateInvalidation` on the distribution. GitHub uses temporary OIDC credentials; no IAM access keys are stored in source or GitHub secrets.
+
+The pinned Marketplace actions are `aws-actions/configure-aws-credentials`, `keithweaver/aws-s3-github-action` and `chetan/invalidate-cloudfront-action`. Hashed assets upload first and remain cached; pages upload afterward with revalidation. Old assets are retained and no public ACL or deletion is requested. CloudFront invalidation is requested after both uploads; the action does not wait for global propagation.
+
+No custom deployment scripts, staging infrastructure, automatic rollback or provisioning are included. The current localhost-only backend cannot serve the public frontend; initial hosting uses explicit preview mode. No deployment has been run.
