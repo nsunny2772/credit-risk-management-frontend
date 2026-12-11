@@ -39,3 +39,14 @@ export interface ApplicationFormValues {
 export interface StatusProps {
   value: string;
 }
+
+export interface PolicyGovernanceProps {
+  documents: import("@src/types/credit-workbench.types").DocumentRecord[];
+}
+export interface PolicyApprovalValues {
+  action: "approve" | "retire";
+  effectiveFrom?: string;
+  effectiveTo?: string;
+  reason: string;
+  confirm: boolean;
+}

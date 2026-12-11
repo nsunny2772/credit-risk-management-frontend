@@ -34,6 +34,8 @@ import type {
 } from "@src/types/credit-workbench.types";
 import type { PolicyUploadValues } from "@src/types/workbench-ui.types";
 
+import PolicyGovernance from "./PolicyGovernance";
+
 const PoliciesPage = () => {
   const cache = useQueryClient();
   const [after, setAfter] = useState<string>();
@@ -236,6 +238,9 @@ const PoliciesPage = () => {
           </div>
         )}
       </Card>
+      <section className="cw-section">
+        <PolicyGovernance documents={rows} />
+      </section>
       <Modal
         title="Upload a policy document"
         open={showUpload}

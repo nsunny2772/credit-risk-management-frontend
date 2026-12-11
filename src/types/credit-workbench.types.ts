@@ -285,3 +285,13 @@ export type MetricCalculationResult = MetricRun["result"] & {
   verification: string;
   verifiedBy: string;
 };
+
+export interface PolicyVersionRecord {
+  id: string;
+  version: string;
+  status: string;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+}
