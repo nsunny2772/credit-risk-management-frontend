@@ -89,11 +89,22 @@ const ApplicationWorkspace = () => {
     ? PREVIEW_APPLICATIONS.find((record) => record.id === applicationId)
     : application.data;
   const runs = assessments.data ?? [];
-  const assessmentId = selectedId ?? runs[0]?.id;
-  const assessment = runs.find((run) => run.id === assessmentId);
+  const assessmentId = selectedId ?? search.get("assessment") ?? runs[0]?.id;
+  const loadedAssessment = runs.find((run) => run.id === assessmentId);
+  const detail = useQuery({
+    queryKey: ["cw", "assessment", applicationId, assessmentId],
+    queryFn: () => {
+      if (!assessmentId) throw new Error("Select an assessment");
+      return api.assessmentDetail({ applicationId, assessmentId });
+    },
+    enabled: !workbenchPreview && Boolean(assessmentId) && !loadedAssessment,
+  });
+  const assessment = loadedAssessment ?? detail.data;
   const metric = assessment
     ? metrics.data?.find((run) => run.id === assessment.metricRunId)
-    : metrics.data?.[0];
+    : assessmentId
+      ? undefined
+      : metrics.data?.[0];
   const policyRows = workbenchPreview
     ? PREVIEW_POLICIES
     : (policies.data?.attachments ?? []);
@@ -105,7 +116,7 @@ const ApplicationWorkspace = () => {
       });
       setSelectedId(result.assessmentId);
       setShowStart(false);
-      setSearch({ tab: "investigations" });
+      setSearch({ tab: "investigations", assessment: result.assessmentId });
     },
   });
   const retry = useMutation({
@@ -215,8 +226,11 @@ const ApplicationWorkspace = () => {
       />
       <RequestState
         loading={assessments.isFetching}
-        error={assessments.error}
-        retry={() => void assessments.refetch()}
+        error={assessments.error ?? detail.error}
+        retry={() => {
+          void assessments.refetch();
+          if (assessmentId) void detail.refetch();
+        }}
       />
       {retry.isError && (
         <Alert type="error" message={workbenchError(retry.error)} />
@@ -375,7 +389,13 @@ const ApplicationWorkspace = () => {
             style={{ minWidth: 280 }}
             value={assessmentId}
             placeholder="No assessments yet"
-            onChange={setSelectedId}
+            onChange={(value) => {
+              setSelectedId(value);
+              setSearch({
+                tab: search.get("tab") ?? "overview",
+                assessment: value,
+              });
+            }}
             options={runs.map((run) => ({
               value: run.id,
               label: `${new Date(run.createdAt).toLocaleString()} · ${run.status.replaceAll("_", " ")}`,
@@ -385,7 +405,12 @@ const ApplicationWorkspace = () => {
       )}
       <Tabs
         activeKey={search.get("tab") ?? "overview"}
-        onChange={(tab) => setSearch({ tab })}
+        onChange={(tab) =>
+          setSearch({
+            tab,
+            ...(assessmentId ? { assessment: assessmentId } : {}),
+          })
+        }
         items={[
           { key: "overview", label: "Overview", children: overview },
           {

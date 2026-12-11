@@ -1,5 +1,10 @@
 import axios, { type AxiosRequestConfig } from "axios";
 
+import type {
+  QueueActivity,
+  QueueStateInput,
+  DependencyStatus,
+} from "@src/types/operations-ui.types";
 import { statementSourceSchema } from "@src/models/statement-source.model";
 import type {
   BorrowerExtraction,
@@ -252,6 +257,29 @@ const createWorkbenchService = () => {
     });
     return result;
   };
+  const assessmentDetail = async (input: AssessmentSelection) => {
+    const result = await request<AssessmentRecord>({
+      url: assessmentPath(input),
+    });
+    return result;
+  };
+  const queueActivity = async ({ state }: QueueStateInput) => {
+    const result = await request<QueueActivity>({
+      url: `${root()}/operations/jobs`,
+      params: { state },
+    });
+    return result;
+  };
+  const dependencyStatus = async () => {
+    const response = await axios.get<DependencyStatus>(
+      `${import.meta.env.VITE_API_BASE_URL || ""}/health/dependencies`,
+      {
+        timeout: 15000,
+        validateStatus: (status) => status === 200 || status === 503,
+      },
+    );
+    return response.data;
+  };
   const assessments = async (input: ApplicationSelection) => {
     const result = await request<{ assessments: AssessmentRecord[] }>({
       url: `${appPath(input)}/assessments`,
@@ -401,6 +429,9 @@ const createWorkbenchService = () => {
     borrowerExtractions,
     statementSource,
     calculate,
+    assessmentDetail,
+    queueActivity,
+    dependencyStatus,
     assessments,
     startAssessment,
     retryAgent,

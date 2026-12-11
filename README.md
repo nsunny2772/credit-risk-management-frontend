@@ -44,3 +44,11 @@ Policies includes a source-review panel with effective dates, approval/retiremen
 ### Rule-set management UI
 
 The policy page now supports structured candidate definitions, policy-source search and quote selection, exact ratio/paise thresholds, integer points, required criteria, review and activation. Analysts do not enter raw chunk IDs or JSON. Source quotes must match returned passages; total possible points are validated before submission. No candidate executes merely because it was created. The backend retains final authority over independent review, policy approval and activation. No retrieval-quality claim or live execution is made.
+
+### Dedicated audit and operations UI
+
+Review audit selects an application and preserved assessment, paginates review events, filters the loaded page and exposes recorded reasons, actor/time, warnings and metric/rule snapshot references. Deep links open the exact selected assessment, including records outside the latest assessment list, without substituting current metrics for missing historical snapshots. This is review-action history only; the backend does not yet expose a general audit-event feed.
+
+Operations shows database/queue dependency status and a bounded sample of failed/active/waiting/delayed jobs. Unknown status stays unknown. Counts are clearly labelled as samples, and payloads/credentials are not displayed. Retry navigation points back to domain screens rather than mutating the queue directly. No live calls or operational acceptance were executed.
+
+Integration settings belong in backend/.env: Cohere API key plus explicit embedding model/profile/dimensions, AWS region and private bucket with an AWS profile/IAM role (or runtime IAM credentials), explicit Bedrock model IDs, and enabled provider flags. PostgreSQL and Redis connection URLs must be configured. Do not place provider keys, AWS secrets or bearer tokens in VITE_ variables. Existing backend authentication, automatic indexing, policy-state reads and disabled borrower uploads remain backend integration gaps, not completed frontend changes.
