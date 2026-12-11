@@ -15,6 +15,7 @@ import type {
   ReportCreation,
   RuleSetCreation,
   PolicyTransition,
+  PolicyVersionRecord,
   ApplicationRecord,
   ApplicationCreate,
   ApplicationSelection,
@@ -361,7 +362,7 @@ const createWorkbenchService = () => {
   };
   const transitionPolicy = async (input: PolicyTransition) => {
     const { policyVersionId, ...data } = input;
-    const result = await request({
+    const result = await request<PolicyVersionRecord>({
       method: "POST",
       url: `${root()}/policy-versions/${encodeURIComponent(policyVersionId)}/transition`,
       data,

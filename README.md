@@ -36,3 +36,7 @@ Only lint, types, build and formatting are checked for this change. No test case
 ### Financial evidence verification UI
 
 The evidence tab includes statement processing/retry, source-version/page selection, original-file access and a structured verification form. Signed normalized artifacts are checksum-checked and matched to the selected document before use. Exact numeric source values are selected from text/table cells; source IDs and references are attached automatically. Analysts explicitly classify figures and confirm the monthly period and verification notes. Credits are not automatically treated as income. Missing inputs remain missing, and old assessments retain their pinned metric snapshots. This UI supports current PDF bank-statement extraction only; it does not enable the backend's disabled borrower-upload feature. Static checks only; no API/provider calls or test execution.
+
+### Policy version governance UI
+
+Policies includes a source-review panel with effective dates, approval/retirement reasons and explicit confirmation. It opens the original document and submits only the selected action's fields. The current backend list exposes document processing, not saved policy approval state; the panel therefore reports an outcome only from an actual successful mutation response and does not infer approval from an uploaded PDF. Automatic indexing and backend access setup remain separate blockers; no chunk-approval UI or backend bypass was added. Static validation only, without tests or integration execution.
